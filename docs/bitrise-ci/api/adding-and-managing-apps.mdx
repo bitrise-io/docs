@@ -207,6 +207,14 @@ curl -X 'GET' \
 
 Grant access to existing Workspace groups by using the `PUT /apps/{app-slug}/roles/{role-name}` endpoint. This endpoint requires a `groups` object that contains the slugs of all the groups that are granted access with the specified role.
 
+The role-name parameter takes the same values as for the `GET` endpoint, except `owner`. The owners of an app are the owners of its Workspace, so you can't grant the owner role to a group: the endpoint returns a 422 error with the `invalid role` message.
+
+:::important[Required role]
+
+You must have an admin or owner role on the app's team to grant roles to groups. With any other role, including Platform Engineer, the endpoint returns a 404 error.
+
+:::
+
 :::important[Specify all groups]
 
 This endpoint replaces all previous groups that had the specified role on the app's team. If, for example, you call the endpoint to grant the groups Alpha and Beta the Admin role on the app's team, only Alpha and Beta will have Admin access to the app afterwards. If another group - let's call it Delta - previously had Admin role on the team, it will be removed.
