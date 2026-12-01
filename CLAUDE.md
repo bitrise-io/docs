@@ -66,11 +66,12 @@ We talk to people, not at them. **American English.** Three properties:
   - ✓ `Registering a test device`
   - ✗ `Registering a Test Device`
 - **Capitalize Bitrise features and products:**
-  `Bitrise`, `Step`, `Step bundle`, `Workflow`, `Workflow Editor`, `Pipeline`, `Secret`, `Environment Variable` (`Env Var`), `Dashboard`, `Identity Provider` (`IdP`), `Bitrise CI`, `Build Hub`, `Build Cache`, `Release Management`, `Insights`, `Remote Dev Environment` (`RDE`).
+  `Bitrise`, `Step`, `Step bundle`, `Workflow`, `Workflow Editor`, `Pipeline`, `Secret`, `Environment Variable` (`Env Var`), `Identity Provider` (`IdP`), `Bitrise CI`, `Build Hub`, `Build Cache`, `Release Management`, `Insights`, `Remote Dev Environment` (`RDE`).
 - **Lowercase the same word when it's generic, belongs to another product, or is code:** `a CI/CD pipeline`, `a client secret`, `a GitHub Actions workflow`, `pipelines:` in YAML.
 - **Lowercase** general-purpose nouns even though they describe Bitrise features:
-  `workspace`, `project`, `app`, `build`, `trigger`, `stage`, `stack`, `repository`, `certificate`, `provisioning profile`, `pull request`, `virtual machine` (`VM` is OK uppercase), `log in`, `sign in`, `sign up`.
-- **Plan names** are capitalized, the word `plan` isn't: `the Enterprise plan`. Check the current names on the [pricing page](https://bitrise.io/pricing) instead of writing them from memory.
+  `workspace`, `project`, `app`, `build`, `dashboard`, `trigger`, `stage`, `stack`, `repository`, `certificate`, `provisioning profile`, `pull request`, `virtual machine` (`VM` is OK uppercase), `log in`, `sign in`, `sign up`.
+- **Plans:** avoid naming a plan when you can, because plans change. Point to the [pricing page](https://bitrise.io/pricing) instead: `See the pricing page for plans.` If you have to name one, capitalize the name but not the word `plan`: `the Enterprise plan`.
+- **Other companies' products:** use the name the company itself uses, and the same name everywhere on the page: `GitHub Copilot`, not `Copilot`; `Kiro`, not `AWS Kiro`.
 - **Role names** are capitalized: `Admin`, `Developer`, `Platform Engineer`, `Tester/QA`. `workspace owner` is lowercase.
 - **Match UI capitalization** when you reference a UI element. One exception: a label the UI shows in all caps is written in sentence case: `**Apps & artifacts**`, not `**APPS & ARTIFACTS**`.
 
@@ -162,6 +163,7 @@ The full term list is the [Terminology/Glossary page on Confluence](https://bitr
 | Pipeline (capital P) | The Bitrise feature: Workflows organized with dependencies. | pipeline for the Bitrise feature. Lowercase is right for a generic CI/CD pipeline and in code. |
 | Secret (capital S) | The Bitrise feature: an encrypted Environment Variable. | secret for the Bitrise feature. Lowercase is right for a client secret, a webhook secret, and in code. |
 | configuration YAML | Lowercase in running text, when you mean the file. Capital `C` only when you quote the UI label: `**Configuration YAML**`. | Configuration YAML (mid-sentence, for the file) |
+| dashboard | Lowercase in running text. Bold and capitalized (**Dashboard**) only when a procedure directs the reader to the actual page. | Dashboard (mid-sentence, when it isn't the page in a procedure) |
 | project | Lowercase. The Bitrise unit that holds a repository connection, Workflows, and Secrets. Older UI, the API (`app-slug`), and some legacy pages still call it an "app". | Project (capitalized), app (in prose) |
 | app | Lowercase. Only the user's own mobile or web app that Bitrise builds, or API names such as `app-slug`. | application, project (as a synonym for the user's own app) |
 | build | Lowercase. The output of a Workflow run. | Build |
