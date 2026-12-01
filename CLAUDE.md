@@ -163,7 +163,7 @@ The full term list is the [Terminology/Glossary page on Confluence](https://bitr
 | Pipeline (capital P) | The Bitrise feature: Workflows organized with dependencies. | pipeline for the Bitrise feature. Lowercase is right for a generic CI/CD pipeline and in code. |
 | Secret (capital S) | The Bitrise feature: an encrypted Environment Variable. | secret for the Bitrise feature. Lowercase is right for a client secret, a webhook secret, and in code. |
 | configuration YAML | Lowercase in running text, when you mean the file. Capital `C` only when you quote the UI label: `**Configuration YAML**`. | Configuration YAML (mid-sentence, for the file) |
-| dashboard | Lowercase in running text. Bold and capitalized (**Dashboard**) only when a procedure directs the reader to the actual page. | Dashboard (mid-sentence, when it isn't the page in a procedure) |
+| dashboard | Lowercase in running text. Capitalized and bold when it's the UI label: `**Dashboard**`. | Dashboard (mid-sentence, when it isn't the UI label) |
 | project | Lowercase. The Bitrise unit that holds a repository connection, Workflows, and Secrets. Older UI, the API (`app-slug`), and some legacy pages still call it an "app". | Project (capitalized), app (in prose) |
 | app | Lowercase. Only the user's own mobile or web app that Bitrise builds, or API names such as `app-slug`. | application, project (as a synonym for the user's own app) |
 | build | Lowercase. The output of a Workflow run. | Build |
