@@ -180,6 +180,7 @@ The full term list is the [Terminology/Glossary page on Confluence](https://bitr
 | SSH key pair | `key pair` is two words. | SSH keypair |
 | self-managed GitLab instance | A GitLab server the customer runs. `GitLab Self-Managed` is GitLab's name for the offering. A UI label that says **Self-hosted GitLab** is copied as it is. | self-hosted GitLab (in running text) |
 | ad-hoc | Lowercase, with a hyphen: `ad-hoc distribution`. | Ad-hoc, Ad Hoc (mid-sentence) |
+| Google Play | The store's name, without "Store". `Google Play Console` keeps its full name. | Google Play Store, Google Play store |
 | AI agent | A third-party AI tool that acts for the user, such as Claude Code or Cursor. Say `MCP client` for the app a reader adds an MCP server to, and `AI agent (MCP)` in tab and list labels next to UI / CLI / API. | AI assistant (that's the Workflow Editor's AI configuration assistant) |
 
 If you introduce a new Bitrise-specific term, add it to `migration/glossary.json` so `<GlossTerm>` works. The format is one entry per term:
