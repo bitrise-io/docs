@@ -212,7 +212,7 @@
             "PersonalAccessToken": []
           }
         ],
-        "description": "Add a new app to Bitrise. This is the first step of the app registration process. To successfully set it up, you need to provide the required app parameters: the repository URL and the isPublic field. Read more about the app creation process in our [detailed guide](https://devcenter.bitrise.io/api/adding-and-managing-apps/#adding-a-new-app).",
+        "description": "Add a new app to Bitrise. This is the first step of the app registration process. To successfully set it up, you need to provide the required app parameters: the repository URL and the isPublic field. Read more about the app creation process in our [detailed guide](https://devcenter.bitrise.io/api/adding-and-managing-apps/#adding-a-new-app). With `is_public: true`, Bitrise checks that the repository is publicly accessible: a private repository returns 422 with the `public_project_requires_public_repository` code, a git provider that can't be reached returns 503 with the `git_provider_unavailable` code (on GitHub Enterprise Server also when the Workspace's GitHub App is broken; the error message says whether to try again or ask a Workspace admin to check the GitHub App), and git provider credentials that were rejected return 400 with the `provider_reauth_required` code.",
         "consumes": [
           "application/json"
         ],
@@ -260,8 +260,20 @@
               "$ref": "#/definitions/service.ProxyErrorRespModel"
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
           "500": {
             "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "schema": {
               "$ref": "#/definitions/service.ProxyErrorRespModel"
             }
@@ -3325,7 +3337,7 @@
             "PersonalAccessToken": []
           }
         ],
-        "description": "Save the application after registering it on Bitrise and registering an SSH key (and, optionally, adding a webhook). With this endpoint you can define the initial configuration, define application-level environment variables, determine the project type, and set an Organization to be the owner of the app. Read more about the app registration process in our [detailed guide](https://devcenter.bitrise.io/api/adding-and-managing-apps/#adding-a-new-app).",
+        "description": "Save the application after registering it on Bitrise and registering an SSH key (and, optionally, adding a webhook). With this endpoint you can define the initial configuration, define application-level environment variables, determine the project type, and set an Organization to be the owner of the app. Read more about the app registration process in our [detailed guide](https://devcenter.bitrise.io/api/adding-and-managing-apps/#adding-a-new-app). With `is_public: true`, Bitrise checks that the repository is publicly accessible: a private repository returns 422 with the `public_project_requires_public_repository` code, a git provider that can't be reached returns 503 with the `git_provider_unavailable` code (on GitHub Enterprise Server also when the Workspace's GitHub App is broken; the error message says whether to try again or ask a Workspace admin to check the GitHub App), and git provider credentials that were rejected return 400 with the `provider_reauth_required` code.",
         "consumes": [
           "application/json"
         ],
@@ -3380,10 +3392,22 @@
               "$ref": "#/definitions/service.StandardErrorRespModel"
             }
           },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
               "$ref": "#/definitions/service.StandardErrorRespModel"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
             }
           }
         }
@@ -10390,6 +10414,10 @@
             "type": "string"
           }
         },
+        "is_public": {
+          "description": "Set to `true` to make the app public. Otherwise the visibility set at registration stays. A public app needs a publicly accessible repository.",
+          "type": "boolean"
+        },
         "mode": {
           "description": "config specification mode, has to be specified with `manual` value",
           "type": "string"
@@ -10596,7 +10624,7 @@
           "type": "string"
         },
         "is_public": {
-          "description": "If `true` then the repository visibility setting will be public, in case of `false` it will be private",
+          "description": "If `true` then the repository visibility setting will be public, in case of `false` it will be private. A public app needs a publicly accessible repository.",
           "type": "boolean"
         },
         "manual_approval_enabled": {
