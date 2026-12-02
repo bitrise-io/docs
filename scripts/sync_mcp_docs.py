@@ -64,6 +64,7 @@ ROOT_POSITIONS: Dict[str, int] = {
 # a newly synced page needs an entry here.
 DESCRIPTIONS: Dict[str, str] = {
     "install-claude":             "Add the Bitrise MCP server to Claude Code and Claude Desktop with OAuth, or run the local server with a personal access token.",
+    "install-codex":              "Add the Bitrise MCP server to OpenAI Codex with OAuth, or fall back to a personal access token or the local server.",
     "install-cursor":             "Install the Bitrise MCP server in Cursor from the marketplace or by hand, using OAuth or a personal access token.",
     "install-gemini-cli":         "Install the Bitrise MCP server in Google Gemini CLI as an extension, as a remote server, or as a local server.",
     "install-kiro":               "Install the Bitrise MCP server in AWS Kiro as a Kiro Power, authenticating with a Bitrise personal access token.",
