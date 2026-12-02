@@ -49,6 +49,7 @@ INSTALL_POSITIONS: Dict[str, int] = {
     "install-other-copilot-ides": 5,
     "install-vscode":             6,
     "install-windsurf":           7,
+    "install-codex":              8,
 }
 
 # sidebar_position within bitrise-mcp/ (top-level siblings of the install category)
