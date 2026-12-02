@@ -186,6 +186,61 @@ def rewrite_internal_links(content: str) -> str:
     return re.sub(r'\(/docs/([^)#]+?)\.md(#[^)]*)?\)', replace, content)
 
 
+GITHUB_ALERT_RE = re.compile(r"^( *)> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$", re.IGNORECASE)
+
+
+def convert_github_alerts(content: str) -> str:
+    """
+    Convert GitHub alerts into Docusaurus admonitions.
+
+    The source repo's docs are read on GitHub, which renders its own alert
+    syntax and shows a Docusaurus `:::note` block as literal text. The site
+    needs the reverse, so the source stays in GitHub syntax and is converted
+    here. The five GitHub types (NOTE, TIP, IMPORTANT, WARNING, CAUTION) are
+    all Docusaurus admonition types.
+
+    Before:
+        > [!NOTE]
+        > Text of the note.
+
+    After:
+        :::note
+
+        Text of the note.
+
+        :::
+
+    An alert indented inside a list item keeps its indentation, so it stays
+    part of the item.
+    """
+    lines = content.split('\n')
+    out = []
+    i = 0
+    while i < len(lines):
+        m = GITHUB_ALERT_RE.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+
+        indent, kind = m.group(1), m.group(2).lower()
+        quote_prefix = f"{indent}>"
+        body = []
+        i += 1
+        while i < len(lines) and lines[i].startswith(quote_prefix):
+            text = lines[i][len(quote_prefix):]
+            body.append(text[1:] if text.startswith(' ') else text)
+            i += 1
+
+        out.append(f"{indent}:::{kind}")
+        out.append('')
+        out.extend(f"{indent}{t}" if t.strip() else '' for t in body)
+        out.append('')
+        out.append(f"{indent}:::")
+
+    return '\n'.join(out)
+
+
 VOID_TAG_RE = re.compile(r"<(br|hr|img)((?:\s[^<>]*?)?)\s*(?<!/)>")
 
 
@@ -310,7 +365,7 @@ def sync():
         position = derive_position(stem, install_stems, root_stems)
         body = rewrite_internal_links(body)
         body = strip_leading_h1(body, h1)
-        new_content = build_frontmatter(stem, h1, label, position) + fix_void_html_tags(fix_list_code_blocks(body))
+        new_content = build_frontmatter(stem, h1, label, position) + fix_void_html_tags(fix_list_code_blocks(convert_github_alerts(body)))
 
         if stem not in DESCRIPTIONS:
             print(
