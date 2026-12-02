@@ -15,24 +15,24 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
 また、たとえば1人のユーザーや特定の<GlossTerm baseform="Workspace">Workspace</GlossTerm>に属するすべてのプロジェクトを一覧表示することもできます。
 
 
-## APIで新しいアプリを追加する {#adding-a-new-app-with-the-api}
+## API で新しいアプリを追加する {#adding-a-new-app-with-the-api}
 
 | エンドポイント | 機能 | アプリのチームで必要なロール |
 | --- | --- | --- |
-| POST /apps/register | 新しいアプリを追加します。 | なし |
-| POST /apps/\{app-slug\}/register-ssh-key | 特定のアプリに SSH キーを追加します。 | OwnerまたはAdmin |
-| POST /apps/\{app-slug\}/finish | アプリ追加プロセスの最後にアプリを保存します。 | なし |
-| POST /apps/\{app-slug\}/<GlossTerm baseform="bitrise.yml">bitrise.yml</GlossTerm> | アプリ用の新しい bitrise.yml をアップロードします。 | OwnerまたはAdmin |
+| POST /apps/register | 新しいアプリを追加します。 | 該当なし |
+| POST /apps/\{app-slug\}/register-ssh-key | 特定のアプリに SSH キーを追加します。 | Owner または Admin |
+| POST /apps/\{app-slug\}/finish | アプリの追加プロセスの最後に、アプリを保存します。 | 該当なし |
+| POST /apps/\{app-slug\}/<GlossTerm baseform="bitrise.yml">bitrise.yml</GlossTerm> | アプリの新しい bitrise.yml をアップロードします。 | Owner または Admin |
 
-:::note[HTTPS Git URL を使用するアプリ]
+:::note[HTTPS Git URLのアプリ]
 
-この手順と例は、SSH Git URL を使用するプライベートアプリの追加を対象としています。HTTPS Git URL を使用するアプリを追加する場合は、SSH キーの追加を省略できます。
+この手順と例は、SSH Git URLのプライベートアプリを追加する場合を対象としています。HTTPS Git URLのアプリを追加する場合は、SSH キーの追加を省略できます。
 
 :::
 
-1. `register` エンドポイントを呼び出し、必須パラメーターをすべて設定してアプリを登録します。
+1. `register` エンドポイントを呼び出し、必須パラメーターをすべて設定して、アプリを登録します。
 
-   Gitプロバイダー、リポジトリの URL、およびプロバイダー上に表示されるリポジトリのスラッグを指定する必要があります。また、アプリを所有する Workspace のスラッグも追加する必要があります。従来の命名規則により、`organization_slug` パラメーターを使用します。
+   Git プロバイダー、リポジトリの URL、およびプロバイダー上でのリポジトリのスラッグを設定する必要があります。また、アプリを所有する Workspace のスラッグも指定する必要があります。従来の命名規則の都合上、`organization_slug` パラメーターを使用します。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/register' -d \
@@ -47,17 +47,17 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
     }'
    ```
 
-   `is_public` を `true` に設定した場合、リポジトリは公開されている必要があります。Bitrise がこれを確認し、確認に通らないとリクエストは失敗します：
+   `is_public` を `true` に設定する場合、リポジトリは公開されている必要があります。Bitrise がこれを確認し、確認に失敗するとリクエストはエラーになります。
 
-   - `422`（`public_project_requires_public_repository` コード）：リポジトリはプライベートです。
-   - `503`（`git_provider_unavailable` コード）：Bitrise がGitプロバイダーに接続できません。GitHub Enterprise Server では、Workspace の GitHub App が壊れている場合にも発生します。エラーメッセージで、後で再試行すればよいか、Workspace の管理者に GitHub App の確認を依頼すべきかがわかります。
-   - `400`（`provider_reauth_required` コード）：Gitプロバイダーが Bitrise の認証情報を拒否しました。Gitプロバイダーのアカウントを再接続してください。
+   - コード `public_project_requires_public_repository` の `422`：リポジトリがプライベートであるか、Bitrise が確認できないホスト（github.com、gitlab.com、bitbucket.org、または workspace 独自の Git サーバー以外）にあります。
+   - コード `git_provider_unavailable` の `503`：Bitrise が Git プロバイダーに接続できません。GitHub Enterprise Server では、Workspace の GitHub App が壊れている場合にも発生します。エラーメッセージで、後でやり直すか、Workspace の管理者に GitHub App の確認を依頼するかがわかります。
+   - コード `provider_reauth_required` の `400`：Git プロバイダーが Bitrise の認証情報を拒否しました。Git プロバイダーのアカウントを再接続してください。
 
    :::tip[アプリ名の変更]
 
-   デフォルトでは、アプリを登録するとGitリポジトリの名前が引き継がれます。
+   既定では、アプリを登録すると、Git リポジトリの名前が引き継がれます。
 
-   別の名前でアプリを追加したい場合は、次の構文を使用して、POSTリクエストに "title" パラメーターを追加します。
+   別の名前でアプリを追加する場合は、POST リクエストに次の構文で "title" パラメーターを追加します。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/register' -d \
@@ -68,14 +68,14 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
     }'
    ```
 
-   アプリの作成後に、PATCHリクエストを送信して `apps` エンドポイントを呼び出すことで、名前を変更することもできます。詳細については、[既存のアプリの管理](/bitrise-ci/api/adding-and-managing-apps#managing-an-existing-app)を参照してください。
+   アプリの作成後に、PATCH リクエストを送信して `apps` エンドポイントを呼び出し、名前を変更することもできます。詳細については、[既存のアプリの管理](/bitrise-ci/api/adding-and-managing-apps#managing-an-existing-app)を参照してください。
 
    :::
 1. 完了したら、`register-ssh-key` エンドポイントを呼び出して、作成した SSH キーを設定します。これにより、ビルドの実行時に Bitrise がリポジトリをクローンできるようになります。
 
-   プライベートの SSH キーとパブリックキーの両方を指定する必要があります。プライベートキーを手動でコピーする場合は、すべての改行を `\n` でエスケープする必要があります。
+   プライベートキーとパブリック SSH キーの両方を指定する必要があります。プライベートキーを手動でコピーする場合は、すべての改行を `\n` でエスケープする必要があります。
 
-   パブリックキーをGitプロバイダーに自動的に登録するかどうかも設定できます。`is_register_key_into_provider_service` パラメーターを true または false に設定してください。
+   パブリックキーを Git プロバイダーに自動的に登録するかどうかも設定できます。`is_register_key_into_provider_service` パラメーターを true または false に設定してください。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/APP-SLUG/register-ssh-key' -d \
