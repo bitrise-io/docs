@@ -32,7 +32,7 @@ The procedure and the examples are aimed at adding a private app with an SSH git
 
 1. Register the app by calling the `register` endpoint and setting all required parameters.
 
-   You need to set your git provider, the repository URL, and the slug of the repository as it appears at the provider. You also need to add the slug of the Workspace that will own the app: due to legacy naming conventions, you need the `organization_slug` parameter.
+   You need to set your git provider, the repository URL, and the slug of the repository as it appears at the provider. You also need to add the slug of the workspace that will own the app: due to legacy naming conventions, you need the `organization_slug` parameter.
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/register' -d \
@@ -50,7 +50,7 @@ The procedure and the examples are aimed at adding a private app with an SSH git
    If you set `is_public` to `true`, the repository must be publicly accessible. Bitrise checks it, and the request fails if the check doesn't pass:
 
    - `422` with the `public_project_requires_public_repository` code: the repository is private, or it's on a host Bitrise can't check (anything other than github.com, gitlab.com, bitbucket.org, or your workspace's own Git server).
-   - `503` with the `git_provider_unavailable` code: Bitrise can't reach your Git provider. On GitHub Enterprise Server, this also happens when the Workspace's GitHub App is broken. The error message tells you whether to try again later or to ask a Workspace admin to check the GitHub App.
+   - `503` with the `git_provider_unavailable` code: Bitrise can't reach your Git provider. On GitHub Enterprise Server, this also happens when the workspace's GitHub App is broken. The error message tells you whether to try again later or to ask a workspace admin to check the GitHub App.
    - `400` with the `provider_reauth_required` code: your Git provider rejected Bitrise's credentials. Reconnect your Git provider account.
 
    :::tip[Changing the name of your app]
@@ -89,7 +89,7 @@ The procedure and the examples are aimed at adding a private app with an SSH git
 
    This endpoint allows you to configure your apps: set the project type, the <GlossTerm baseform="stack">stack</GlossTerm> on which the build will run (this may vary based on your app), and the initial configuration settings.
 
-   You can also set Environment Variables, as well as immediately specify a Workspace that will be the owner of the application. Please note that the `mode` parameter must be set to the value of `manual`.
+   You can also set Environment Variables, as well as immediately specify a workspace that will be the owner of the application. Please note that the `mode` parameter must be set to the value of `manual`.
 
    To make the app public at this point, add `"is_public": true`. The same repository check runs as with the `register` endpoint.
 
@@ -117,7 +117,7 @@ The procedure and the examples are aimed at adding a private app with an SSH git
 | GET /apps/\{app-slug\} | Get a specific app. | Any |
 | GET /apps/\{app-slug\}/bitrise.yml | Get the bitrise.yml of a specific app. | Owner or Admin |
 | GET /apps/\{app-slug\}/branches | List the branches of an app’s repository. | Any |
-| GET /organizations/\{org-slug\}/apps | Get list of the apps for a Workspace. | Any |
+| GET /organizations/\{org-slug\}/apps | Get list of the apps for a workspace. | Any |
 | GET /users/\{user-slug\}/apps | Get list of the apps for a user. | Any |
 | PATCH /apps/\{app-slug\} | Update an existing app's parameters | Owner or Admin |
 
@@ -196,7 +196,7 @@ List all groups that have been granted a given role on an app's team by using th
 - `release_manager`
 - `platform_engineer`
 
-In this example, we're querying a list of Workspace groups that have been granted Admin role to a specific app:
+In this example, we're querying a list of workspace groups that have been granted Admin role to a specific app:
 
 ```bash
 curl -X 'GET' \
@@ -205,9 +205,9 @@ curl -X 'GET' \
   -H 'Authorization: ACCESS-TOKEN'
 ```
 
-Grant access to existing Workspace groups by using the `PUT /apps/{app-slug}/roles/{role-name}` endpoint. This endpoint requires a `groups` object that contains the slugs of all the groups that are granted access with the specified role.
+Grant access to existing workspace groups by using the `PUT /apps/{app-slug}/roles/{role-name}` endpoint. This endpoint requires a `groups` object that contains the slugs of all the groups that are granted access with the specified role.
 
-The role-name parameter takes the same values as for the `GET` endpoint, except `owner`. The owners of an app are the owners of its Workspace, so you can't grant the owner role to a group: the endpoint returns a 422 error with the `invalid role` message.
+The role-name parameter takes the same values as for the `GET` endpoint, except `owner`. The owners of an app are the owners of its workspace, so you can't grant the owner role to a group: the endpoint returns a 422 error with the `invalid role` message.
 
 :::important[Required role]
 
@@ -223,7 +223,7 @@ This endpoint replaces all previous groups that had the specified role on the ap
 
 :::tip[Getting the group slugs]
 
-To get the group slugs of your Workspace, use the `[GET /organizations/{org-slug}/groups](https://api-docs.bitrise.io/#/organizations/organzation-groups-list)` endpoint.
+To get the group slugs of your workspace, use the `[GET /organizations/{org-slug}/groups](https://api-docs.bitrise.io/#/organizations/organzation-groups-list)` endpoint.
 
 :::
 
@@ -374,7 +374,7 @@ curl -X 'PUT' \
 | Endpoints | Function | Required role |
 | --- | --- | --- |
 | PATCH /users/\{user-slug\}/apps/machine_types | Migrate a specified machine type to another in all apps owned by the same user. | N/A |
-| PATCH /organizations/\{org-slug\}/apps/machine_types | Migrate a specified machine type to another in all apps owned by the same Workspace. | Workspace owner |
+| PATCH /organizations/\{org-slug\}/apps/machine_types | Migrate a specified machine type to another in all apps owned by the same workspace. | Workspace owner |
 
 The Bitrise API provides two endpoints that allow you to switch between one [machine type](/bitrise-platform/infrastructure/build-machines/about-build-machines) and another for all apps owned by either a user or a [Workspace](/bitrise-platform/workspaces/workspaces-overview). The endpoints parse the `bitrise.yml` file of each app, look for all occurrences of a specified machine type, and replace them with another type. For example, you can switch from M1 Medium to M1 Large on all your apps with this endpoint.
 
@@ -408,7 +408,7 @@ curl -X 'PATCH' \
 }'
 ```
 
-**Migrating all apps owned by a Workspace from M4 Pro Large machines to M4 Pro X Large machines:**
+**Migrating all apps owned by a workspace from M4 Pro Large machines to M4 Pro X Large machines:**
 
 ```bash
 curl -X 'PATCH' \

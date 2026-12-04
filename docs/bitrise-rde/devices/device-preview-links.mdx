@@ -17,7 +17,7 @@ The typical use is code review: a CI Workflow builds the app, mints a link for t
 
 - A link is minted for one app build and one device configuration. Nothing is stored when it's minted: the link is a signed token, and a link nobody opens costs nothing.
 - Every open of the link starts a new <GlossTerm baseform="device session">device session</GlossTerm> in your <GlossTerm baseform="workspace">workspace</GlossTerm>, boots the device, downloads the build, and installs and launches the app. One link serves several reviewers at once.
-- The sessions a link opens are regular, workspace-owned sessions, whoever minted the link. Every workspace member sees and manages them under **Workspace sessions** in the RDE UI, and they never show up in anyone's personal session list. A link minted with a personal access token records you as its creator, but a link is shared with people outside Bitrise, so its sessions are never your personal sessions and carry none of your saved inputs or credentials. Links minted from CI with a [Workspace API token](/bitrise-platform/workspaces/workspace-api-token) have no creator at all.
+- The sessions a link opens are regular, workspace-owned sessions, whoever minted the link. Every workspace member sees and manages them under **Workspace sessions** in the RDE UI, and they never show up in anyone's personal session list. A link minted with a personal access token records you as its creator, but a link is shared with people outside Bitrise, so its sessions are never your personal sessions and carry none of your saved inputs or credentials. Links minted from CI with a [workspace API token](/bitrise-platform/workspaces/workspace-api-token) have no creator at all.
 - A device shuts down on its own once nobody has been watching it for a while. Nobody restores a preview device: reopening the link starts a new one.
 - The link stops working when it expires. Devices that are already open are unaffected.
 
@@ -93,7 +93,7 @@ bitrise-cli rde preview-link create --device-platform ios --artifact-url https:/
 
 The command prints the link, its ID, and when it expires. Add `--output json` for the same fields as JSON, and `--artifact-url-stdin` to read a signed URL from a file instead of the command line.
 
-In CI, or anywhere no person is signed in, authenticate with a [Workspace API token](/bitrise-platform/workspaces/workspace-api-token) created with **Remote Dev Environments** access. Pass it as `BITRISE_TOKEN` and name the workspace explicitly, because a workspace token belongs to one workspace and can't look one up:
+In CI, or anywhere no person is signed in, authenticate with a [workspace API token](/bitrise-platform/workspaces/workspace-api-token) created with **Remote Dev Environments** access. Pass it as `BITRISE_TOKEN` and name the workspace explicitly, because a workspace token belongs to one workspace and can't look one up:
 
 ```bash
 BITRISE_TOKEN=bitwat_… bitrise-cli rde preview-link create --workspace WORKSPACE_ID \
@@ -108,7 +108,7 @@ The tool description tells the agent when a preview link is the right tool: when
 
 ## Creating a link with the API
 
-Call the create preview link endpoint. Unlike the rest of the RDE API, it accepts a Workspace API token as well as a personal access token:
+Call the create preview link endpoint. Unlike the rest of the RDE API, it accepts a workspace API token as well as a personal access token:
 
 ```bash
 curl -X POST "https://api.bitrise.io/rde/v1/workspaces/WORKSPACE_ID/preview-links" \
@@ -197,6 +197,6 @@ The limits that bound what one link can cost:
 - At most 5 devices per link and 20 per workspace can be alive at the same time. Opens beyond the cap are refused until a device shuts down.
 - Each device shuts down after its auto-terminate window without viewers, and never runs longer than 8 hours in total.
 
-To stop devices a link already opened, terminate or delete their sessions from the **Workspace sessions** list in the RDE UI or with `bitrise-cli rde session list --scope workspace`. To stop a leaked Workspace API token from minting more links, regenerate the token.
+To stop devices a link already opened, terminate or delete their sessions from the **Workspace sessions** list in the RDE UI or with `bitrise-cli rde session list --scope workspace`. To stop a leaked workspace API token from minting more links, regenerate the token.
 
-Preview links require Remote Dev Environments access on the workspace. A Workspace API token can only mint links if it was created with **Remote Dev Environments** access.
+Preview links require Remote Dev Environments access on the workspace. A workspace API token can only mint links if it was created with **Remote Dev Environments** access.

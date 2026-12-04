@@ -68,7 +68,7 @@ DESCRIPTIONS: Dict[str, str] = {
     "install-codex":              "Add the Bitrise MCP server to OpenAI Codex with OAuth, or fall back to a personal access token or the local server.",
     "install-cursor":             "Install the Bitrise MCP server in Cursor from the marketplace or by hand, using OAuth or a personal access token.",
     "install-gemini-cli":         "Install the Bitrise MCP server in Google Gemini CLI as an extension, as a remote server, or as a local server.",
-    "install-kiro":               "Install the Bitrise MCP server in AWS Kiro as a Kiro Power, authenticating with a Bitrise personal access token.",
+    "install-kiro":               "Install the Bitrise MCP server in Kiro as a Kiro Power, authenticating with a Bitrise personal access token.",
     "install-other-copilot-ides": "Add the Bitrise MCP server to GitHub Copilot in Visual Studio, JetBrains IDEs, Xcode, and Eclipse.",
     "install-vscode":             "Add the Bitrise MCP server to VS Code with OAuth, or fall back to a personal access token or the local server.",
     "install-windsurf":           "Add the Bitrise MCP server to Windsurf with OAuth, or fall back to a personal access token or the local server.",
