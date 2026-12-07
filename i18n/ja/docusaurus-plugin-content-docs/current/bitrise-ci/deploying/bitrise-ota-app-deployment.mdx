@@ -1,6 +1,6 @@
 ---
 title: "BitriseのOTAアプリデプロイ"
-description: "Bitriseには、アプリやその他のビルドアーティファクトを配布するために使用できる、統合されたアプリデプロイシステムがあります。Bitriseアカウントを持っていなくても、アプリのチームメンバーや関係者に、アプリをOTA(Over-The-Air)で配布できます。"
+description: "Bitrise には、アプリやその他のビルドアーティファクトを配布するための統合デプロイシステムが用意されています。Bitrise アカウントを持っていないプロジェクトのチームメンバーやステークホルダーにも、アプリを over-the-air で配布できます。"
 sidebar_position: 3
 slug: /bitrise-ci/deploying/bitrise-ota-app-deployment
 ---
@@ -8,31 +8,32 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import GlossTerm from '@site/src/components/GlossTerm';
 
-Bitriseには、アプリやその他のビルドアーティファクトを配布するために使用できる統合デプロイシステムがあります。
+Bitrise には、アプリやその他のビルドアーティファクトを配布するための統合デプロイシステムが用意されています。
 
-Bitriseアカウントを持っていない相手でも、アプリのチームメンバーや関係者に対してアプリをOTA（Over-The-Air）配布できます。また、これを使用してアプリやその他のビルドアーティファクトファイルをアーカイブすることもでき、これらはBitriseの<GlossTerm baseform="project">プロジェクト</GlossTerm>の<strong>Builds</strong>ページで閲覧・ダウンロードできるようになります。
+Bitrise アカウントを持っていないプロジェクトのチームメンバーやステークホルダーにも、アプリを over-the-air で配布できます。また、アプリやその他のビルドアーティファクトファイルをアーカイブする用途にも使えます。アーカイブしたファイルは、Bitrise <GlossTerm baseform="project">プロジェクト</GlossTerm>の <strong>Builds</strong> ページで表示、ダウンロードできます。
 
-プラットフォームごとに異なるビルド<GlossTerm baseform="step">Steps</GlossTerm>について簡単に確認しましょう。
+プラットフォームごとのビルド<GlossTerm baseform="step">Steps</GlossTerm>を簡単にまとめます。
 
-| Platform | Build Step | BitriseにデプロイするStep |
+| プラットフォーム | ビルド Step | Bitrise へのデプロイ Step |
 | --- | --- | --- |
 | iOS | [<strong>Xcode Archive & Export for iOS</strong>](https://github.com/bitrise-steplib/steps-xcode-archive) | <strong>Deploy to Bitrise.io</strong> |
 | Android | [<strong>Gradle Runner</strong>](https://github.com/bitrise-io/steps-gradle-runner) または [<strong>Android Build</strong>](https://github.com/bitrise-steplib/bitrise-step-android-build) | <strong>Deploy to Bitrise.io</strong> |
-| React Native | [<strong>Android Build</strong>](https://github.com/bitrise-steplib/bitrise-step-android-build) および/または [<strong>Xcode Archive & Export for iOS</strong>](https://github.com/bitrise-steplib/steps-xcode-archive) | <strong>Deploy to Bitrise.io</strong> |
+| React Native | [<strong>Android Build</strong>](https://github.com/bitrise-steplib/bitrise-step-android-build) または [<strong>Xcode Archive & Export for iOS</strong>](https://github.com/bitrise-steplib/steps-xcode-archive)（あるいはその両方） | <strong>Deploy to Bitrise.io</strong> |
 | Ionic | [<strong>Ionic Archive</strong>](https://github.com/bitrise-steplib/steps-ionic-archive) | <strong>Deploy to Bitrise.io</strong> |
 | Cordova | [<strong>Cordova Archive</strong>](https://github.com/bitrise-steplib/steps-cordova-archive) | <strong>Deploy to Bitrise.io</strong> |
-| MacOS | [<strong>Xcode Archive for Mac</strong>](https://github.com/bitrise-steplib/steps-xcode-archive-mac) および/または [<strong>Export macOS Xcode Archive</strong>](https://github.com/bitrise-steplib/steps-export-xcarchive-mac) | <strong>Deploy to Bitrise.io</strong> |
+| MacOS | [<strong>Xcode Archive for Mac</strong>](https://github.com/bitrise-steplib/steps-xcode-archive-mac) または [<strong>Export macOS Xcode Archive</strong>](https://github.com/bitrise-steplib/steps-export-xcarchive-mac)（あるいはその両方） | <strong>Deploy to Bitrise.io</strong> |
 
 
-## Deploy to Bitrise.io Stepを使ったデプロイ {#deploying-with-the-deploy-to-bitriseio-step}
+## Deploy to Bitrise.io Step を使ったデプロイ {#deploying-with-the-deploy-to-bitriseio-step}
 
-<strong>Deploy to Bitrise.io</strong> Stepでは、いくつかの異なる機能を実行できます。
+<strong>Deploy to Bitrise.io</strong> Step には、いくつかの機能があります。
 
-- アプリの公開インストールページを作成・配布し、アプリの新しいビルドについてユーザーに通知できます。
-- アプリのバイナリやその他のビルドアーティファクトを、ビルドページの<strong>Artifacts</strong>タブにアップロードします。
-- テスト結果やログを[テストレポート](/bitrise-ci/testing/test-reports/overview)に送信できます。
+- アプリのバイナリやその他のビルドアーティファクトを、ビルドページの <strong>Artifacts</strong> タブにアップロードします。
+- アプリのプライベートインストールページを作成し、アプリの新しいビルドについてチームメンバーに通知します。
+- 必要に応じて、リンクを知っている人なら誰でもアプリをインストールできるパブリックインストールページを作成できます。
+- テスト結果とログを[テストレポート](/bitrise-ci/testing/test-reports/overview)に送信できます。
 
-このガイドでは、Stepを使用してアプリバイナリ（IPA/APK/AABファイル）をデプロイし、公開インストールページへのリンクを配布する方法について説明します。
+このガイドでは、Step を使ってアプリのバイナリ（IPA/APK/AAB ファイル）をデプロイし、インストールページへのリンクを配布する方法を説明します。
 
 ![Bitrise_OTA_app_Deployment.png](/img/_paligo/uuid-23eca453-8f3c-1bbf-e189-eae6a638e144.png)
 
@@ -47,43 +48,74 @@ default valueはBITRISE_DEPLOY_DIRの[環境変数](/bitrise-ci/configure-builds
 
 :::tip[すべてのファイルを1つのzipに圧縮する]
 
-デプロイディレクトリ内で見つかったすべてのファイルを1つの.zipファイルに圧縮したい場合は、<strong>Compress artifacts into one file?</strong>入力を<strong>true</strong>に設定してください。
+デプロイディレクトリ内で見つかったすべてのファイルを1つの`.zip`ファイルに圧縮したい場合は、<strong>Compress artifacts into one file?</strong>入力を<strong>true</strong>に設定してください。
 
 :::
 
-### 公開インストールページ {#the-public-install-page}
+### プライベートインストールページ {#the-private-install-page}
 
-<strong>Enable public page for the App?</strong>入力は、公開されているWebページにアクセスすることでアプリをインストールできるかどうかを決定します。このページへのリンクを持っている人は誰でも、自分のデバイスにアプリをインストールできます。
+インストール可能なアーティファクト（IPA、APK、AAB ファイル）の場合、Step はプライベートインストールページとして、Bitrise 上の[アーティファクトの詳細ページ](/bitrise-ci/run-and-analyze-builds/managing-build-files/build-artifacts-online#artifact-details)を作成します。このページを開けるのは、プロジェクトの Bitrise チームのメンバーだけで、Bitrise にログインする必要があります。
+
+テスターとビルドを共有する際は、プライベートインストールページの利用をおすすめします。
+
+1. たとえば <strong>Testers</strong> ロールで、テスターをプロジェクトの Bitrise チームに追加します。詳細は [Bitrise CI のロールと権限](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
+1. Stepの <strong>Notify: User Roles</strong> 入力に、通知したいロールを設定します。例：`testers`。
+
+Step は、プライベートインストールページの URL を `BITRISE_ARTIFACT_DETAILS_PAGE_URL` と `BITRISE_ARTIFACT_DETAILS_PAGE_URL_MAP` の Env Vars にエクスポートします。これらを使うと、たとえば Slack のメッセージなど、他の方法でもページを共有できます。
+
+プライベートインストールページでチームメンバーができることは、アーティファクトによって異なります。
+
+| アーティファクト | プライベートインストールページ |
+| --- | --- |
+| Ad Hoc および Development IPA | 登録済みのテストデバイスにアプリをインストールします。 |
+| Enterprise IPA | 任意のデバイスにアプリをインストールします。 |
+| App Store IPA | 詳細を表示し、ファイルをダウンロードします。 |
+| APK | 詳細を表示し、ファイルをダウンロードします。 |
+| AAB | 詳細を表示し、ファイルをダウンロードします。 |
+
+### パブリックインストールページ {#the-public-install-page}
+
+プロジェクトの Bitrise チームに追加できない人とビルドを共有する必要がある場合は、<strong>Enable public app install page</strong> 入力でパブリックインストールページを有効にできます。この入力の既定値は <strong>false</strong> です。
+
+:::warning[リンクを知っていれば誰でもアプリをインストールできます]
+
+パブリックインストールページには長くランダムな URL が使われていますが、ログインは不要です。リンクを知っていれば、誰でも自分のデバイスにアプリをインストールできます。可能な限り、プライベートインストールページを使用してください。
+
+:::
+
+パブリックインストールページは、APK ファイル、および Ad Hoc、Development、Enterprise の IPA ファイルで利用できます。App Store 配布用にエクスポートされた IPA ファイルには、パブリックインストールページは作成されません。
 
 :::note[テストデバイスの登録]
 
-Androidアプリの場合、Androidアプリにはデバイスごとのインストール制限がないため、アプリをインストールするためにテストデバイスを登録する必要はありません。ただし、Google Play Store以外からAPK/AABをインストールできるようにするには、Androidで<strong>Unknown Sources</strong>オプションを有効にする必要があります。
+Android アプリでは、Android アプリにデバイスごとのインストール制限がないため、テストデバイスを登録しなくてもインストールできます。ただし、Google Play Store以外から APK/AAB をインストールするには、Android で <strong>Unknown Sources</strong> オプションを有効にする必要があります。
 
-iOSアプリの場合、[テストデバイスを登録してプロビジョニングする必要があります](/bitrise-ci/deploying/ios-deployment/installing-an-ipa-file-from-the-public-install-page)。そうしないと、公開インストールページからアプリをインストールできません。
+iOS アプリでは、[テストデバイスの登録とプロビジョニングが必要です](/bitrise-ci/deploying/ios-deployment/installing-an-ipa-file-from-the-public-install-page)。行っていない場合、パブリックインストールページからデバイスにアプリをインストールできません。
 
 :::
 
-このページには、ファイル名、サイズ、バージョンコード、最小SDKバージョン、ビルド番号など、ビルドの重要な詳細情報がすべて含まれています。公開インストールページが有効な場合、<strong>Notify: Emails</strong>および<strong>Notify: User Roles</strong>入力で定義されたユーザーにページへのリンクが送信されます。
+このページには、ファイル名、サイズ、バージョンコード、最小 SDK バージョン、ビルド番号など、ビルドの重要な情報がすべて表示されます。パブリックインストールページが有効な場合：
 
-デフォルトでは、この入力値は<strong>true</strong>に設定されています。このオプションを無効にすると、アプリのBitriseチームのメンバーのみが自分のデバイスにアプリをインストールできるようになります。インストール可能なバイナリは、ビルドページの<strong>Artifacts</strong>タブで確認できます。
+- <strong>Notify: Emails</strong> 入力と <strong>Notify: User Roles</strong> 入力で指定したユーザーが、パブリックインストールページへのリンクを受け取ります。
+- Step は、パブリックインストールページの URL を `BITRISE_PUBLIC_INSTALL_PAGE_URL` と `BITRISE_PUBLIC_INSTALL_PAGE_URL_MAP` の Env Vars にエクスポートします。
 
 ### ユーザーへの通知 {#notifying-users}
 
-<strong>Deploy to Bitrise.io</strong> Stepは、指定したユーザーにメール通知を送信できます。通知にはビルドURLと公開インストールページへのリンクを含めることができます。このStepは、次の2つの方法でユーザーに通知できます。
+<strong>Deploy to Bitrise.io Step</strong> は、指定したユーザーにメール通知を送信できます。通知には、プライベートインストールページへのリンク、または有効な場合はパブリックインストールページへのリンクが含まれます。Step は、次の 3 つの方法でユーザーに通知できます。
 
-- <strong>Notify: User Roles</strong>入力を使用すると、アプリのBitriseチームのユーザーに通知できます。<strong>Enable public page for the App?</strong>入力が<strong>true</strong>に設定されている場合、通知には公開インストールページへのリンクが含まれます。<strong>false</strong>に設定されている場合は、指定したロールを持つユーザーがビルドURLを代わりに受け取ります。
+- <strong>Notify: User Roles</strong> 入力では、プロジェクトの Bitrise チームのユーザーに通知します。<strong>Enable public app install page</strong> 入力が <strong>false</strong> に設定されている場合、通知にはプライベートインストールページへのリンクが含まれます。<strong>true</strong> に設定されている場合は、パブリックインストールページへのリンクが含まれます。
 
-  default valueは<strong>everyone</strong>です。つまり、アプリのBitriseチームの全員に通知が送信されます。他のロールを選択することもでき、その場合はそのロールを持つユーザーのみに通知が送信されます。
-- <strong>Notify: Email</strong>入力を使用すると、メールで誰にでも通知できます。これにはBitriseアカウントを持っていない人も含まれます。これにより、公開インストールページを誰にでも送信し、アプリのインストールを案内できます。
+  default valueは <strong>everyone</strong> で、プロジェクトの Bitrise チームの全員に通知されます。他のロールを選択することもでき、その場合は、そのロールを持つユーザーにのみ通知されます。誰にも通知しない場合は <strong>none</strong> に設定します。利用可能なロールについては、[Bitrise CI のロールと権限](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
+- <strong>Notify: User Roles regardless of project watching preferences</strong> 入力は <strong>Notify: User Roles</strong> と同様に動作しますが、プロジェクトをウォッチしないことを選択したユーザーのうち、指定したロールを持つユーザーにも通知します。複数のロールはカンマで区切ります。既定では空で、この入力では誰にも通知されません。誰にも通知しない場合は <strong>none</strong> に設定します。利用可能なロールについては、[Bitrise CI のロールと権限](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
+- <strong>Notify: Emails</strong> 入力では、メールで誰にでも通知できます。Bitrise アカウントを持っていない人も含まれます。これにより、パブリックインストールページを誰にでも送り、アプリのインストールを案内できます。
 
-  :::important[公開インストールページが必要です]
+  :::important[パブリックインストールページが必要です]
 
-  <strong>Enable public page for the App?</strong>入力が<strong>false</strong>に設定されている場合、<strong>Notify: Email</strong>入力は無視されます。
+  <strong>Enable public app install page</strong> 入力が <strong>false</strong> に設定されている場合、<strong>Notify: Emails</strong> 入力は無視され、これらのアドレスにメールは送信されません。パブリックインストールページを有効にする代わりに、これらの人をプロジェクトの Bitrise チームに追加し、<strong>Notify: User Roles</strong> 入力で通知することを検討してください。
 
   :::
 
-  :::caution[シークレットを使用する]
+  :::caution[Secret を使用します]
 
-  この入力には、値として[Secrets](/bitrise-ci/configure-builds/secrets)のみを指定できます。Secretを作成し、そのSecretの値にメールアドレスを指定する必要があります。
+  この入力は、値として [Secrets](/bitrise-ci/configure-builds/secrets) のみを受け付けます。Secret を作成し、Secret の値にメールアドレスを指定する必要があります。
 
   :::
