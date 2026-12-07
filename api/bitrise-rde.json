@@ -1150,11 +1150,15 @@
           "type": "string"
         },
         "isSecret": {
-          "description": "Whether this is a secret value.",
+          "description": "Whether this is a secret value: encrypted at rest and write-only.",
           "type": "boolean"
         },
         "key": {
           "description": "Key/name of the input.",
+          "type": "string"
+        },
+        "maskedValue": {
+          "description": "The masked view of a secret value, for display: \"****\", followed by the\nvalue's last 4 characters when it is longer than 16 characters (e.g.\n\"****5678\"); the length is never revealed. Empty for a plain value.",
           "type": "string"
         },
         "updatedAt": {
@@ -1163,7 +1167,7 @@
           "type": "string"
         },
         "value": {
-          "description": "Value of the input. For secret inputs this is empty unless the request explicitly\nset include_secrets=true (see GetSavedInputRequest/ListSavedInputsRequest).",
+          "description": "Value of the input. Always empty for a secret input: secrets are\nwrite-only, see masked_value.",
           "type": "string"
         }
       },
@@ -1526,6 +1530,10 @@
           "description": "Key name matching a session input on the template.",
           "type": "string"
         },
+        "maskedValue": {
+          "description": "Output only (warm pool reads): the masked view of a direct secret\nvalue (see SavedInput.masked_value), e.g. \"****5678\". Ignored on\nrequests.",
+          "type": "string"
+        },
         "savedInputId": {
           "description": "Optional: ID of a Saved Input to use. Backend fetches and decrypts the value server-side.\nThis avoids exposing secret values to the frontend.",
           "type": "string"
@@ -1819,12 +1827,16 @@
           "description": "Key/name of the input.",
           "type": "string"
         },
+        "maskedValue": {
+          "description": "The masked view of a secret value, for display: \"****\", followed by the\nvalue's last 4 characters when it is longer than 16 characters (e.g.\n\"****5678\"); the length is never revealed. Empty for a plain value and\nwhen supplied_by_pool is set.",
+          "type": "string"
+        },
         "suppliedByPool": {
           "description": "True on a session a warm pool handed out (claimed warm, or built cold\nfrom the pool's configuration) for an input the pool supplied and the\nclaimer never receives: the On create scope. value is then always\nempty, whatever include_secrets says; the key stays so the input can be\nlisted as set on the pool.",
           "type": "boolean"
         },
         "value": {
-          "description": "Value of the input. For secret inputs this is empty unless the request explicitly\nset include_secrets=true (see GetSessionRequest).",
+          "description": "Value of the input. Always empty for a secret input: secrets are\nwrite-only, see masked_value.",
           "type": "string"
         }
       },
@@ -2254,7 +2266,7 @@
           "type": "string"
         },
         "protected": {
-          "description": "Write-only (see TemplateVariable.protected).",
+          "description": "No longer needed, kept for compatibility: every secret is\nwrite-only. Always equal to is_secret.",
           "type": "boolean"
         }
       },
@@ -2282,7 +2294,7 @@
       "description": "TemplateVariable represents a baked-in variable for a template.\nAvailable in boot scripts. Optionally exposed as an ENV VAR in terminal sessions.",
       "properties": {
         "exposeAsEnvVar": {
-          "description": "Whether to also write this value to the session's shell profile when\nits scope's step runs (\"Also in terminal\"), so it is available in SSH\nand terminal sessions afterwards. Refused on a protected variable.",
+          "description": "Whether to also write this value to the session's shell profile when\nits scope's step runs (\"Also in terminal\"), so it is available in SSH\nand terminal sessions afterwards.",
           "type": "boolean"
         },
         "hook": {
@@ -2294,19 +2306,23 @@
           "type": "string"
         },
         "isSecret": {
-          "description": "Whether this is a secret value.",
+          "description": "Whether this is a secret value: encrypted at rest and write-only, never\nreturned by the API, replaced but never viewed.",
           "type": "boolean"
         },
         "key": {
           "description": "Key/name of the variable.",
           "type": "string"
         },
+        "maskedValue": {
+          "description": "The masked view of a secret value, for display: \"****\", followed by the\nvalue's last 4 characters when it is longer than 16 characters (e.g.\n\"****5678\"); the length is never revealed. Empty for a plain value.",
+          "type": "string"
+        },
         "protected": {
-          "description": "Write-only: never returned by the API, replaced but never viewed.\nImplies is_secret. For secrets every pool of the template reuses.",
+          "description": "No longer needed, kept for compatibility: every secret is\nwrite-only. Always equal to is_secret.",
           "type": "boolean"
         },
         "value": {
-          "description": "Value of the variable. For secret variables this is empty unless the request\nexplicitly set include_secrets=true (see GetTemplateRequest/ListTemplatesRequest).",
+          "description": "Value of the variable. Always empty for a secret variable: secrets are\nwrite-only, see masked_value.",
           "type": "string"
         }
       },
@@ -2324,7 +2340,7 @@
           "type": "string"
         },
         "isSecret": {
-          "description": "Whether this is a secret value.",
+          "description": "Whether this is a secret value (write-only). On update, an empty value\nfor a secret already stored under the same scope and key keeps the\nstored one.",
           "type": "boolean"
         },
         "key": {
@@ -2332,7 +2348,7 @@
           "type": "string"
         },
         "protected": {
-          "description": "Write-only (see TemplateVariable.protected). On update an empty value\nkeeps the stored one.",
+          "description": "No longer needed, kept for compatibility: every secret is\nwrite-only. Implies is_secret.",
           "type": "boolean"
         },
         "value": {
@@ -2618,7 +2634,7 @@
           "type": "integer"
         },
         "sessionInputs": {
-          "description": "Session input values the warm sessions are created with. Secret values are\nredacted (value empty, is_secret true); saved-input references keep their ID.",
+          "description": "Session input values the warm sessions are created with. Secret values are\nwrite-only (value empty, is_secret true, masked_value set); saved-input\nreferences keep their ID.",
           "items": {
             "$ref": "#/definitions/v1SessionInputValue",
             "type": "object"
@@ -2867,23 +2883,27 @@
       "description": "WorkspaceScriptVariable is one variable of the workspace script\n(docs/workspace-script/DESIGN.md): plain, secret or protected, exactly as\na template variable.",
       "properties": {
         "isSecret": {
-          "description": "Encrypted at rest and masked in the UI; an editor can read it back\nwith include_secrets.",
+          "description": "Encrypted at rest and write-only: never returned, replaced but never\nviewed.",
           "type": "boolean"
         },
         "key": {
           "description": "Environment variable name the script receives. Names starting with\n\"RDE_\" are reserved.",
           "type": "string"
         },
+        "maskedValue": {
+          "description": "The masked view of a secret value, for display: \"****\", followed by the\nvalue's last 4 characters when it is longer than 16 characters (e.g.\n\"****5678\"); the length is never revealed. Empty for a plain value.",
+          "type": "string"
+        },
         "protected": {
-          "description": "Write-only: never returned, replaced but never viewed. Implies is_secret.",
+          "description": "No longer needed, kept for compatibility: every secret is\nwrite-only. Always equal to is_secret.",
           "type": "boolean"
         },
         "value": {
-          "description": "The value. Masked for a secret unless include_secrets was asked; always\nempty for a protected variable, which is never returned.",
+          "description": "The value. Always empty for a secret: secrets are write-only, see\nmasked_value.",
           "type": "string"
         },
         "valueStored": {
-          "description": "True when a value is stored for this key; the UI shows \"Set\" for a\nprotected variable instead of the value.",
+          "description": "True when a value is stored for this key.",
           "type": "boolean"
         }
       },
@@ -2893,7 +2913,7 @@
       "description": "WorkspaceScriptVariableInput is one variable as the editor saves it.",
       "properties": {
         "isSecret": {
-          "description": "Encrypt at rest and mask in the UI.",
+          "description": "Encrypt at rest; write-only.",
           "type": "boolean"
         },
         "key": {
@@ -2901,11 +2921,11 @@
           "type": "string"
         },
         "protected": {
-          "description": "Write-only; implies is_secret.",
+          "description": "No longer needed, kept for compatibility: every secret is\nwrite-only. Implies is_secret.",
           "type": "boolean"
         },
         "value": {
-          "description": "The value. For a protected variable that already has a stored value,\nempty keeps the stored one.",
+          "description": "The value. For a secret that already has a stored value under this\nkey, empty keeps the stored one.",
           "type": "string"
         }
       },
@@ -3010,7 +3030,7 @@
         "operationId": "CodespacesService_ListSavedInputs",
         "parameters": [
           {
-            "description": "Whether to include secret values (for example, secret saved-input values) in the response.\nDefaults to false: secret values are redacted so they cannot accidentally leak.\nSet to true only when the caller actually needs the plaintext secrets.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned; responses carry masked_value instead.",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
@@ -3096,7 +3116,7 @@
             "type": "string"
           },
           {
-            "description": "Whether to include secret values (for example, a secret saved-input value) in the response.\nDefaults to false: secret values are redacted so they cannot accidentally leak.\nSet to true only when the caller actually needs the plaintext secrets.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned; responses carry masked_value instead.",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
@@ -3139,7 +3159,7 @@
                   "type": "boolean"
                 },
                 "value": {
-                  "description": "Updated value.",
+                  "description": "Updated value. Empty keeps the stored one, except when a secret is\nturned into a plain value: that needs a new value, since the stored\nsecret is never revealed.",
                   "type": "string"
                 }
               },
@@ -3658,7 +3678,7 @@
             "type": "string"
           },
           {
-            "description": "Whether to include secret values (for example, secret session-input snapshot values) in the response.\nDefaults to false: secret values are redacted so they cannot accidentally leak.\nSet to true only when the caller actually needs the plaintext secrets.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned; responses carry masked_value instead.",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
@@ -4993,7 +5013,7 @@
             "type": "string"
           },
           {
-            "description": "Whether to include secret values (for example, secret template variables) in the response.\nDefaults to false: secret values are redacted so they cannot accidentally leak.\nSet to true only when the caller actually needs the plaintext secrets.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned; responses carry masked_value instead.",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
@@ -5184,7 +5204,7 @@
             "type": "string"
           },
           {
-            "description": "Whether to include secret values (for example, secret template variables) in the response.\nDefaults to false: secret values are redacted so they cannot accidentally leak.\nSet to true only when the caller actually needs the plaintext secrets.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned; responses carry masked_value instead.",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
@@ -5745,7 +5765,7 @@
             "type": "string"
           },
           {
-            "description": "Return secret values in clear. Protected values are never returned.",
+            "description": "Ignored, kept for compatibility: secret values are write-only and\nnever returned (see WorkspaceScriptVariable.masked_value).",
             "in": "query",
             "name": "includeSecrets",
             "required": false,
