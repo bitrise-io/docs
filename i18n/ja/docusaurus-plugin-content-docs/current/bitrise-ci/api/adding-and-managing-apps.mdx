@@ -15,24 +15,24 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
 また、たとえば1人のユーザーや特定の<GlossTerm baseform="Workspace">Workspace</GlossTerm>に属するすべてのプロジェクトを一覧表示することもできます。
 
 
-## API で新しいアプリを追加する {#adding-a-new-app-with-the-api}
+## APIでの新しいアプリの追加 {#adding-a-new-app-with-the-api}
 
-| エンドポイント | 機能 | アプリのチームで必要なロール |
+| Endpoints | Function | Required role on the app's team |
 | --- | --- | --- |
-| POST /apps/register | 新しいアプリを追加します。 | 該当なし |
+| POST /apps/register | 新しいアプリを追加します。 | N/A |
 | POST /apps/\{app-slug\}/register-ssh-key | 特定のアプリに SSH キーを追加します。 | Owner または Admin |
-| POST /apps/\{app-slug\}/finish | アプリの追加プロセスの最後に、アプリを保存します。 | 該当なし |
-| POST /apps/\{app-slug\}/<GlossTerm baseform="bitrise.yml">bitrise.yml</GlossTerm> | アプリの新しい bitrise.yml をアップロードします。 | Owner または Admin |
+| POST /apps/\{app-slug\}/finish | アプリの追加プロセスの最後にアプリケーションを保存します。 | N/A |
+| POST /apps/\{app-slug\}/<GlossTerm baseform="bitrise.yml">bitrise.yml</GlossTerm> | アプリケーション用の新しい bitrise.yml をアップロードします。 | Owner または Admin |
 
-:::note[HTTPS Git URLのアプリ]
+:::note[Apps with HTTPS Git URLs]
 
-この手順と例は、SSH Git URLのプライベートアプリを追加する場合を対象としています。HTTPS Git URLのアプリを追加する場合は、SSH キーの追加を省略できます。
+この手順と例は、SSH Git URL を持つプライベートアプリの追加を対象としています。HTTPS Git URL を持つアプリを追加する場合は、SSH キーの追加を省略できます。
 
 :::
 
-1. `register` エンドポイントを呼び出し、必須パラメーターをすべて設定して、アプリを登録します。
+1. `register` エンドポイントを呼び出し、必要なパラメーターをすべて設定して、アプリを登録します。
 
-   Git プロバイダー、リポジトリの URL、およびプロバイダー上でのリポジトリのスラッグを設定する必要があります。また、アプリを所有する Workspace のスラッグも指定する必要があります。従来の命名規則の都合上、`organization_slug` パラメーターを使用します。
+   Git プロバイダー、リポジトリの URL、およびプロバイダー上でのリポジトリのスラッグを設定する必要があります。また、アプリを所有する workspace のスラッグも追加する必要があります。従来の命名規則により、`organization_slug` パラメーターが必要です。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/register' -d \
@@ -47,17 +47,17 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
     }'
    ```
 
-   `is_public` を `true` に設定する場合、リポジトリは公開されている必要があります。Bitrise がこれを確認し、確認に失敗するとリクエストはエラーになります。
+   `is_public` を `true` に設定する場合、リポジトリは公開アクセス可能である必要があります。Bitrise がそれを確認し、確認に失敗するとリクエストは失敗します。
 
-   - コード `public_project_requires_public_repository` の `422`：リポジトリがプライベートであるか、Bitrise が確認できないホスト（github.com、gitlab.com、bitbucket.org、または workspace 独自の Git サーバー以外）にあります。
-   - コード `git_provider_unavailable` の `503`：Bitrise が Git プロバイダーに接続できません。GitHub Enterprise Server では、Workspace の GitHub App が壊れている場合にも発生します。エラーメッセージで、後でやり直すか、Workspace の管理者に GitHub App の確認を依頼するかがわかります。
-   - コード `provider_reauth_required` の `400`：Git プロバイダーが Bitrise の認証情報を拒否しました。Git プロバイダーのアカウントを再接続してください。
+   - `public_project_requires_public_repository` コードを伴う `422`：リポジトリがプライベートであるか、Bitrise が確認できないホスト（github.com、gitlab.com、bitbucket.org、または workspace 自身の Git サーバー以外）にあります。
+   - `git_provider_unavailable` コードを伴う `503`：Bitrise が Git プロバイダーに到達できません。GitHub Enterprise Server では、workspace の GitHub App が壊れている場合にも発生します。エラーメッセージで、後でもう一度試すべきか、workspace の管理者に GitHub App の確認を依頼すべきかがわかります。
+   - `provider_reauth_required` コードを伴う `400`：Git プロバイダーが Bitrise の認証情報を拒否しました。Git プロバイダーのアカウントを再接続してください。
 
-   :::tip[アプリ名の変更]
+   :::tip[Changing the name of your app]
 
-   既定では、アプリを登録すると、Git リポジトリの名前が引き継がれます。
+   デフォルトでは、アプリを登録すると、Git リポジトリの名前が引き継がれます。
 
-   別の名前でアプリを追加する場合は、POST リクエストに次の構文で "title" パラメーターを追加します。
+   別の名前でアプリを追加したい場合は、次の構文を使用して、POST リクエストに "title" パラメーターを追加できます。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/register' -d \
@@ -68,14 +68,14 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
     }'
    ```
 
-   アプリの作成後に、PATCH リクエストを送信して `apps` エンドポイントを呼び出し、名前を変更することもできます。詳細については、[既存のアプリの管理](/bitrise-ci/api/adding-and-managing-apps#managing-an-existing-app)を参照してください。
+   アプリの作成後に、PATCH リクエストを送信して `apps` エンドポイントを呼び出すことで、アプリの名前を変更することもできます。詳細については、[Managing an existing app](/bitrise-ci/api/adding-and-managing-apps#managing-an-existing-app)を参照してください。
 
    :::
-1. 完了したら、`register-ssh-key` エンドポイントを呼び出して、作成した SSH キーを設定します。これにより、ビルドの実行時に Bitrise がリポジトリをクローンできるようになります。
+1. 完了したら、`register-ssh-key` エンドポイントを呼び出して、作成した SSH キーを設定します。これにより、Bitrise がビルドの実行時にリポジトリをクローンできるようになります。
 
-   プライベートキーとパブリック SSH キーの両方を指定する必要があります。プライベートキーを手動でコピーする場合は、すべての改行を `\n` でエスケープする必要があります。
+   SSH の秘密鍵と公開鍵の両方を指定する必要があります。秘密鍵を手動でコピーする場合は、すべての改行を `\n` でエスケープする必要があります。
 
-   パブリックキーを Git プロバイダーに自動的に登録するかどうかも設定できます。`is_register_key_into_provider_service` パラメーターを true または false に設定してください。
+   公開鍵を Git プロバイダーに自動的に登録するかどうかも設定できます。`is_register_key_into_provider_service` パラメーターを true または false のいずれかに設定してください。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/APP-SLUG/register-ssh-key' -d \
@@ -87,11 +87,11 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
    ```
 1. `finish` エンドポイントを呼び出して、アプリの登録プロセスを完了します。
 
-   このエンドポイントでは、アプリの設定を行います。プロジェクトタイプ、ビルドを実行する <GlossTerm baseform="stack">スタック</GlossTerm>（アプリによって異なる場合があります）、および初期設定を指定します。
+   このエンドポイントでは、アプリを構成できます。プロジェクトタイプ、ビルドを実行する <GlossTerm baseform="stack">stack</GlossTerm>（アプリによって異なる場合があります）、および初期設定を指定します。
 
-   Environment Variables を設定できるほか、アプリのオーナーとなる Workspace をその場で指定することもできます。`mode` パラメーターには `manual` の値を設定する必要があります。
+   Environment Variables を設定したり、アプリケーションのオーナーとなる workspace をすぐに指定したりすることもできます。`mode` パラメーターは `manual` の値に設定する必要があります。
 
-   この時点でアプリを公開するには、`"is_public": true` を追加します。`register` エンドポイントと同じリポジトリチェックが実行されます。
+   この時点でアプリを公開するには、`"is_public": true` を追加します。`register` エンドポイントと同じリポジトリの確認が実行されます。
 
    ```yaml
    curl -X POST -H 'Authorization: ACCESS-TOKEN' 'https://api.bitrise.io/v0.1/apps/APP-SLUG/finish' -d \
@@ -111,17 +111,17 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
 
 ## 既存のアプリの管理 {#managing-an-existing-app}
 
-| エンドポイント | 機能 | アプリのチームで必要なロール |
+| Endpoints | Function | Required role on the app's team |
 | --- | --- | --- |
-| GET /apps | アプリの一覧を取得します。 | 任意 |
-| GET /apps/\{app-slug\} | 特定のアプリを取得します。 | 任意 |
-| GET /apps/\{app-slug\}/bitrise.yml | 特定のアプリの bitrise.yml を取得します。 | OwnerまたはAdmin |
-| GET /apps/\{app-slug\}/branches | アプリのリポジトリのブランチを一覧表示します。 | 任意 |
-| GET /organizations/\{org-slug\}/apps | Workspace のアプリの一覧を取得します。 | 任意 |
-| GET /users/\{user-slug\}/apps | ユーザーのアプリの一覧を取得します。 | 任意 |
-| PATCH /apps/\{app-slug\} | 既存のアプリのパラメーターを更新します | OwnerまたはAdmin |
+| GET /apps | 自分のアプリの一覧を取得します。 | Any |
+| GET /apps/\{app-slug\} | 特定のアプリを取得します。 | Any |
+| GET /apps/\{app-slug\}/bitrise.yml | 特定のアプリの bitrise.yml を取得します。 | Owner または Admin |
+| GET /apps/\{app-slug\}/branches | アプリのリポジトリのブランチを一覧表示します。 | Any |
+| GET /organizations/\{org-slug\}/apps | workspace のアプリの一覧を取得します。 | Any |
+| GET /users/\{user-slug\}/apps | ユーザーのアプリの一覧を取得します。 | Any |
+| PATCH /apps/\{app-slug\} | 既存のアプリのパラメーターを更新します。 | Owner または Admin |
 
-1つ以上のアプリに関するGETリクエストへのレスポンスには、アプリのスラッグ、プロジェクトタイプ、Gitプロバイダー、リポジトリのオーナー、および URL が含まれます。
+1 つまたは複数のアプリに関する GET リクエストへのレスポンスには、アプリのスラッグ、プロジェクトタイプ、Git プロバイダー、リポジトリのオーナー、および URL が含まれます。
 
 ```json
 {
@@ -149,30 +149,30 @@ Bitriseでは、APIを使って新しいプロジェクトを追加できます�
 
 任意のアプリの既存の bitrise.yml ファイルをダウンロードすることもできます。レスポンスには、完全な YAML 設定が含まれます。
 
-既存のアプリのタイトルやデフォルトのGitブランチを変更したい場合は、`apps` エンドポイントのPATCHメソッドを呼び出して、既存のアプリのパラメーターを更新できます。
+既存のアプリのタイトルやデフォルトの Git ブランチを変更したい場合は、`apps` エンドポイントの PATCH メソッドを呼び出して、既存のアプリのパラメーターを更新できます。
 
-:::important[必要なロール]
+:::important[Required role]
 
-Bitrise API を使用して既存のアプリのパラメーターを更新するには、アプリのチームでAdminまたはOwnerのロールが必要です。
+Bitrise API を使用して既存のアプリのパラメーターを更新するには、アプリのチームで admin または owner のロールが必要です。
 
-ユーザーロールの一覧とロールのチートシートについては、[アプリチームのユーザーロール](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
+ユーザーロールの完全な一覧とロールのチートシートについては、[User roles on app teams](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
 
 :::
 
-必須のパラメーターは次のとおりです：
+必須のパラメーターは次のとおりです。
 
 - slug
 
-任意のパラメーターは次のとおりです：
+任意のパラメーターは次のとおりです。
 
-- apple_api_credential_slug：新しい Apple API キーのスラッグ（推奨：UI を使用して設定してください）
-- apple_credential_user_id：新しいApple認証情報のユーザーID（推奨：UI を使用して設定してください）
-- apple_credential_user_slug：新しいApple認証情報の user slug（推奨：UI を使用して設定してください）
-- default_branch：アプリの新しい default branch。
-- is_public：アプリを一般公開するかどうかの新しい値。
-- repository_url：アプリの新しいリポジトリの URL。アプリが公開されている場合、新しいリポジトリも公開されている必要があります。
-- services_credential_user_id：新しい service credential user ID（推奨：UI を使用して設定してください）。
-- title：アプリの新しいタイトル。
+- apple_api_credential_slug：新しい Apple API キーのスラッグ（推奨：設定には UI を使用してください）
+- apple_credential_user_id：新しい Apple 認証情報のユーザー ID（推奨：設定には UI を使用してください）
+- apple_credential_user_slug：新しい Apple 認証情報の user slug（推奨：設定には UI を使用してください）
+- default_branch：アプリケーションの新しい default branch。
+- is_public：アプリケーションを公開するかどうかを示す新しい値。
+- repository_url：アプリケーションの新しいリポジトリの URL。アプリが公開されている場合は、新しいリポジトリも公開アクセス可能である必要があります。
+- services_credential_user_id：新しい service credential user ID（推奨：設定には UI を使用してください）。
+- title：アプリケーションの新しいタイトル。
 
 <strong>既存のアプリの名前と default branch の変更</strong>
 
@@ -183,11 +183,11 @@ curl -X 'PATCH' 'https://api.bitrise.io/v0.1/apps/THE-APP-SLUG' -H 'accept: appl
 ```
 
 
-## Workspaceグループのアプリアクセスロールを管理する {#managing-app-access-roles-for-workspace-groups}
+## Workspace グループのアプリアクセスロールの管理 {#managing-app-access-roles-for-workspace-groups}
 
-[Workspaceグループ](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/workspace-groups#creating-groups-for-workspaces)に、Bitrise上のアプリケーションチームへのアクセス権を付与できます。つまり、グループのすべてのメンバーが[グループに割り当てられたロール](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)でアプリを操作できるようになります。
+Bitrise で、[Workspace グループ](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/workspace-groups#creating-groups-for-workspaces)にアプリケーションチームへのアクセスを付与できます。これにより、グループのすべてのメンバーが、[グループに割り当てられたロール](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)でアプリを操作できるようになります。
 
-`GET /apps/{app-slug}/roles/{role-name}`エンドポイントを使用すると、アプリのチームで特定のロールを付与されているすべてのグループを一覧表示できます。role-nameパラメータには次の値を指定できます。
+`GET /apps/{app-slug}/roles/{role-name}` エンドポイントを使用して、アプリのチームで特定のロールを付与されているすべてのグループを一覧表示します。role-name パラメーターには、次の値を指定できます。
 
 - `owner`
 - `admin`
@@ -196,7 +196,7 @@ curl -X 'PATCH' 'https://api.bitrise.io/v0.1/apps/THE-APP-SLUG' -H 'accept: appl
 - `release_manager`
 - `platform_engineer`
 
-この例では、特定のアプリにAdminロールを付与されているWorkspaceグループの一覧を照会しています。
+この例では、特定のアプリに対して Admin ロールを付与されている workspace グループの一覧を照会します。
 
 ```bash
 curl -X 'GET' \
@@ -205,29 +205,29 @@ curl -X 'GET' \
   -H 'Authorization: ACCESS-TOKEN'
 ```
 
-`PUT /apps/{app-slug}/roles/{role-name}`エンドポイントを使用すると、既存のWorkspaceグループにアクセス権を付与できます。このエンドポイントには、指定したロールでアクセス権を付与するすべてのグループのslugを含む`groups`オブジェクトが必要です。
+`PUT /apps/{app-slug}/roles/{role-name}` エンドポイントを使用して、既存の workspace グループにアクセスを付与します。このエンドポイントには、指定したロールでアクセスを付与するすべてのグループのスラッグを含む `groups` オブジェクトが必要です。
 
-role-nameパラメータには、`owner`を除き、`GET`エンドポイントと同じ値を指定できます。アプリのownerはWorkspaceのownerであるため、グループにownerロールを付与することはできません。`owner`を指定すると、エンドポイントは`invalid role`メッセージとともに422エラーを返します。
+role-name パラメーターには、`GET` エンドポイントと同じ値を指定できますが、`owner` は除きます。アプリのオーナーは workspace のオーナーであるため、グループにオーナーロールを付与することはできません。エンドポイントは、`invalid role` メッセージとともに 422 エラーを返します。
 
-:::important[必要なロール]
+:::important[Required role]
 
-グループにロールを付与するには、アプリのチームでAdminまたはOwnerのロールが必要です。Platform Engineerを含むその他のロールでは、エンドポイントは404エラーを返します。
-
-:::
-
-:::important[すべてのグループを指定する]
-
-このエンドポイントは、アプリのチームで指定したロールを持っていたそれまでのすべてのグループを置き換えます。たとえば、アプリのチームでグループAlphaとBetaにAdminロールを付与するようエンドポイントを呼び出した場合、その後はAlphaとBetaのみがアプリへのAdminアクセス権を持つことになります。それ以前にチームでAdminロールを持っていた別のグループ（ここではDeltaとします）があった場合、そのロールは削除されます。
+グループにロールを付与するには、アプリのチームで admin または owner のロールが必要です。Platform Engineer を含む他のロールでは、エンドポイントは 404 エラーを返します。
 
 :::
 
-:::tip[グループのslugを取得する]
+:::important[Specify all groups]
 
-Workspaceのグループのslugを取得するには、`[GET /organizations/{org-slug}/groups](https://api-docs.bitrise.io/#/organizations/organzation-groups-list)`エンドポイントを使用してください。
+このエンドポイントは、アプリのチームで指定したロールを持っていた以前のグループをすべて置き換えます。たとえば、グループ Alpha と Beta にアプリのチームの Admin ロールを付与するようエンドポイントを呼び出した場合、その後にアプリへの Admin アクセスを持つのは Alpha と Beta のみです。以前にチームで Admin ロールを持っていた別のグループ（ここでは Delta とします）は、削除されます。
 
 :::
 
-次の例では、複数のグループにAdminアクセス権を付与します。
+:::tip[Getting the group slugs]
+
+workspace のグループスラッグを取得するには、`[GET /organizations/{org-slug}/groups](https://api-docs.bitrise.io/#/organizations/organzation-groups-list)` エンドポイントを使用します。
+
+:::
+
+次の例では、複数のグループに Admin アクセスを付与します。
 
 ```bash
 curl -X 'PUT' \
@@ -369,32 +369,32 @@ curl -X 'PUT' \
 ```
 
 
-## すべてのアプリのマシンタイプを一括で変更する {#changing-machine-types-in-all-apps-at-the-same-time}
+## すべてのアプリのマシンタイプを同時に変更する {#changing-machine-types-in-all-apps-at-the-same-time}
 
-| エンドポイント | 機能 | 必要なロール |
+| Endpoints | Function | Required role |
 | --- | --- | --- |
-| PATCH /users/\{user-slug\}/apps/machine_types | 同じユーザーが所有するすべてのアプリで、指定したマシンタイプを別のタイプに移行します。 | 該当なし |
-| PATCH /organizations/\{org-slug\}/apps/machine_types | 同じWorkspaceが所有するすべてのアプリで、指定したマシンタイプを別のタイプに移行します。 | Workspaceのowner |
+| PATCH /users/\{user-slug\}/apps/machine_types | 同じユーザーが所有するすべてのアプリで、指定したマシンタイプを別のマシンタイプに移行します。 | N/A |
+| PATCH /organizations/\{org-slug\}/apps/machine_types | 同じ workspace が所有するすべてのアプリで、指定したマシンタイプを別のマシンタイプに移行します。 | Workspace owner |
 
-Bitrise APIには、ユーザーまたは[Workspace](/bitrise-platform/workspaces/workspaces-overview)のいずれかが所有するすべてのアプリについて、ある[マシンタイプ](/bitrise-platform/infrastructure/build-machines/about-build-machines)から別のマシンタイプに切り替えられる2つのエンドポイントが用意されています。これらのエンドポイントは各アプリの`bitrise.yml`ファイルを解析し、指定したマシンタイプの出現箇所をすべて探して、別のタイプに置き換えます。たとえば、このエンドポイントを使うと、すべてのアプリでM1 MediumからM1 Largeに切り替えられます。
+Bitrise API には、ユーザーまたは [Workspace](/bitrise-platform/workspaces/workspaces-overview) が所有するすべてのアプリで、ある[マシンタイプ](/bitrise-platform/infrastructure/build-machines/about-build-machines)から別のマシンタイプに切り替えられる 2 つのエンドポイントがあります。これらのエンドポイントは、各アプリの `bitrise.yml` ファイルを解析し、指定したマシンタイプのすべての出現箇所を探して、別のタイプに置き換えます。たとえば、このエンドポイントを使用して、すべてのアプリで M1 Medium から M1 Large に切り替えることができます。
 
-両方のエンドポイントは、2つのパラメータを取ります。
+どちらのエンドポイントも 2 つのパラメーターを取ります。
 
-- from_machine: 切り替え元のマシンタイプ。
+- from_machine：切り替え元のマシンタイプ。
 
-- to_machine: 切り替え先のマシンタイプ。
+- to_machine：切り替え先のマシンタイプ。
 
-利用可能なマシンタイプの一覧はこちらで確認できます： [Build machineタイプ](/bitrise-build-hub/infrastructure/build-machine-types)。
+利用可能なマシンタイプの一覧は、[Build machine types](/bitrise-build-hub/infrastructure/build-machine-types)で確認できます。
 
-エンドポイントがfrom_machineパラメータで指定されたマシンタイプを見つけられない場合でも、空の`migrated_apps`オブジェクトを含む200レスポンスが返されます。
+from_machine パラメーターで指定したマシンタイプがエンドポイントで見つからない場合でも、空の `migrated_apps` オブジェクトを含む 200 レスポンスが返されます。
 
-:::note[デフォルトおよびWorkflow固有のstack]
+:::note[Default and Workflow-specific stacks]
 
-これらのエンドポイントでは、デフォルトのstackとWorkflow固有のstackの両方でマシンタイプを変更できます。
+これらのエンドポイントは、デフォルトのスタックと Workflow 固有のスタックの両方でマシンタイプを変更できます。
 
 :::
 
-<strong>ユーザーが所有するすべてのアプリをM1 MediumマシンからM1 Largeマシンに移行する：</strong>
+<strong>ユーザーが所有するすべてのアプリを M1 Medium マシンから M1 Large マシンに移行する：</strong>
 
 ```bash
 curl -X 'PATCH' \
@@ -408,7 +408,7 @@ curl -X 'PATCH' \
 }'
 ```
 
-<strong>Workspaceが所有するすべてのアプリをM4 Pro LargeマシンからM4 Pro X Largeマシンに移行する：</strong>
+<strong>workspace が所有するすべてのアプリを M4 Pro Large マシンから M4 Pro X Large マシンに移行する：</strong>
 
 ```bash
 curl -X 'PATCH' \
@@ -422,7 +422,7 @@ curl -X 'PATCH' \
 }'
 ```
 
-<strong>Successfulレスポンス</strong>
+<strong>Successful respose</strong>
 
 ```json
 {

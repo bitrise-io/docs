@@ -4,55 +4,54 @@ description: "1回のBitriseビルド内で、異なるcode signingアイデン�
 sidebar_position: 5
 slug: /bitrise-ci/code-signing/ios-code-signing/signing-an-ipa-with-multiple-code-signing-identities
 ---
-
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 :::note
 
-iOS code signingアセット管理の概要
+iOS code signing アセット管理の概要
 
-code signingアセット管理でどのようなStepsを利用できるかについての詳しい概要は、[iOS code signing ページ](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)をご覧ください。
+code signing アセット管理で利用できる Steps の包括的な概要については、[iOS code signing のページ](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)をご覧ください。
 
 :::
 
-1回のBitriseビルドで、異なるcode signingのIDを持つ複数のIPAファイルを作成できます。
+1 回の Bitrise ビルドで、異なる code signing ID を持つ複数の IPA ファイルを作成できます。
 
-iOSアプリの開発中は、社内テストやApp Storeへのデプロイなど、目的に応じて複数の種類の配布が必要になります。うれしいことに、[bitrise.io](https://www.bitrise.io)で2つの別々のワークフローを設定する必要はありません。
+iOS アプリの開発中は、社内テストや App Store へのデプロイなど、目的に応じて複数の種類の配布が必要になります。幸い、そのために 2 つの別々のワークフローを [bitrise.io](https://www.bitrise.io) で設定する必要はありません。
 
-この例では、`development`のエクスポート方法と`app-store`のエクスポート方法で、それぞれ署名済みのIPAファイルを1つずつ作成するWorkflowを設定します。
+この例では、署名済みの IPA ファイルを 2 つ作成するように Workflow を設定します。1 つは `development` のエクスポート方法、もう 1 つは `app-store` のエクスポート方法を使用します。
 
-:::tip[詳細設定オプション]
+:::tip[高度な設定オプション]
 
-この手順では、Xcode archiveをエクスポートするためにStepsを設定するための必要最低限の要件のみを記載しています。Bitrise管理のautomatic code signingオプションの上書き、bitcodeを含めた再コンパイル、エクスポート設定用の特定の`.plist`ファイルの使用など、考えられるすべての設定オプションについては、Workflow Editor内のStep、またはGitHubにあるStepの`step.yml`を確認してください。
+この手順では、これらの Steps が Xcode archive をエクスポートするように設定するための最小限の要件を示しています。Bitrise が管理する automatic code signing オプションの上書き、bitcode を含めた再コンパイルや bitcode なしでの再コンパイル、エクスポートの設定に特定の `.plist` ファイルを使用するなど、利用可能なすべての設定オプションについては、Workflow Editor の Step または GitHub の Step の `step.yml` をご確認ください。
 
 :::
 
 <Tabs>
 <TabItem value="workflow-editor" label="Workflow Editor" default>
 
-1. [必要なcode signingファイル](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)がすべてビルドで利用可能であることを確認します。
-1. Workflowに<strong>[Xcode Archive & Export for iOS](https://www.bitrise.io/integrations/steps/xcode-archive)</strong> Stepがあることを確認します。
-1. 入力変数の一覧で<strong>Distribution method</strong>に移動し、ドロップダウンメニューから<strong>development</strong>を選択します。
-1. <strong>Automatic code signing method</strong>の入力に、code signingに使用するApple service connectionを設定します。使用できるオプションは次のとおりです。
+1. [必要な code signing ファイル](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)がビルドで利用可能であることを確認します。
+1. Workflow に <strong>[Xcode Archive & Export for iOS](https://www.bitrise.io/integrations/steps/xcode-archive)</strong> Step があることを確認します。
+1. 入力変数の一覧で <strong>Distribution method</strong> に移動し、ドロップダウンメニューから <strong>development</strong> を選択します。
+1. <strong>Automatic code signing method</strong> 入力に、code signing に使用する Apple service connection を設定します。利用可能なオプションは次のとおりです。
 
-   - automatic code signingを行わない場合は`off`。
-   - [if you use API key authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)の場合は`api-key`。
-   - [if you use Apple ID authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)の場合は`apple-id`。
-1. <strong>[Export iOS and tvOS Xcode archive](https://www.bitrise.io/integrations/steps/export-xcarchive)</strong> StepをWorkflowに追加します。このStepは、<strong>Xcode Archive & Export for iOS</strong> Stepによって生成されたアーカイブを再利用し、そのアーカイブから2回目のエクスポートを行います。
-1. <strong>Automatic code signing method</strong>の入力に、code signingに使用するApple service connectionを設定します。使用できるオプションは次のとおりです。
+   - automatic code signing を行わない場合は `off`。
+   - `api-key` [if you use API key authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)。
+   - `apple-id` [if you use Apple ID authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)。
+1. <strong>[Export iOS and tvOS Xcode archive](https://www.bitrise.io/integrations/steps/export-xcarchive)</strong> Step を Workflow に追加します。この Step は、<strong>Xcode Archive & Export for iOS</strong> Step が生成したアーカイブを再利用し、そのアーカイブから 2 回目のエクスポートを行います。
+1. <strong>Automatic code signing method</strong> 入力に、code signing に使用する Apple service connection を設定します。利用可能なオプションは次のとおりです。
 
-   - automatic code signingを行わない場合は`off`。
+   - automatic code signing を行わない場合は `off`。
    - `api-key` if you use API key authorization。
    - `apple-id` if you use Apple ID authorization。
-1. 入力変数の一覧で<strong>Distribution method</strong>に移動し、ドロップダウンメニューから<strong>app-store</strong>を選択します。
+1. 入力変数の一覧で <strong>Distribution method</strong> に移動し、ドロップダウンメニューから <strong>app-store</strong> を選択します。
 
 </TabItem>
 <TabItem value="configuration-yaml" label="Configuration YAML">
 
-1. [必要なcode signingファイル](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)がすべてビルドで利用可能であることを確認します。
-1. アプリの設定YAMLを開きます。
-1. Workflowに`xcode-archive` Stepがあることを確認します。
+1. [必要な code signing ファイル](/bitrise-ci/code-signing/ios-code-signing/creating-a-signed-ipa-for-xcode-projects)がビルドで利用可能であることを確認します。
+1. アプリの設定 YAML を開きます。
+1. Workflow に `xcode-archive` Step があることを確認します。
 
    ```yaml
    my-workflow:
@@ -60,7 +59,7 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
      - xcode-archive:
          inputs:
    ```
-1. `distribution_method`の入力を`development`に設定します。
+1. `distribution_method` 入力を `development` に設定します。
 
    ```yaml
    my-workflow:
@@ -69,11 +68,11 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
          inputs:
          - distribution_method: development
    ```
-1. `automatic_code_signing`の入力に、code signingに使用するApple service connectionを設定します。使用できるオプションは次のとおりです。
+1. `automatic_code_signing` 入力に、code signing に使用する Apple service connection を設定します。利用可能なオプションは次のとおりです。
 
-   - automatic code signingを行わない場合は`off`。
-   - [if you use API key authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)の場合は`api-key`。
-   - [if you use Apple ID authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)の場合は`apple-id`。
+   - automatic code signing を行わない場合は `off`。
+   - `api-key` [if you use API key authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)。
+   - `apple-id` [if you use Apple ID authorization](/bitrise-platform/integrations/apple-services-connection/about-connecting-to-apple-services)。
 
    ```yaml
    my-workflow:
@@ -83,7 +82,7 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
          - automatic_code_signing: api-key
          - distribution_method: development
    ```
-1. `export-xcarchive` StepをWorkflowに追加します。このStepは、`xcode-archive` Stepによって生成されたアーカイブを再利用し、そのアーカイブから2回目のエクスポートを行います。
+1. `export-xcarchive` Step を Workflow に追加します。この Step は、`xcode-archive` Step が生成したアーカイブを再利用し、そのアーカイブから 2 回目のエクスポートを行います。
 
    ```yaml
    my-workflow:
@@ -95,9 +94,9 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
      - export-xcarchive:
          inputs:
    ```
-1. `automatic_code_signing`の入力に、code signingに使用するApple service connectionを設定します。使用できるオプションは次のとおりです。
+1. `automatic_code_signing` 入力に、code signing に使用する Apple service connection を設定します。利用可能なオプションは次のとおりです。
 
-   - automatic code signingを行わない場合は`off`。
+   - automatic code signing を行わない場合は `off`。
    - `api-key` if you use API key authorization。
    - `apple-id` if you use Apple ID authorization。
 
@@ -112,7 +111,7 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
          inputs:
          - automatic_code_signing: api-key
    ```
-1. `distribution_method`の入力を`app-store`に設定します。
+1. `distribution_method` 入力を `app-store` に設定します。
 
    ```yaml
    my-workflow:
@@ -130,4 +129,4 @@ iOSアプリの開発中は、社内テストやApp Storeへのデプロイな�
 </TabItem>
 </Tabs>
 
-以上で完了です。必要に応じて、複数の異なる署名済み.ipaファイルを作成するために、<strong>Export iOS and tvOS Xcode archive</strong> StepsをWorkflowsに自由に追加してください。
+これで完了です。必要に応じて、Workflows に <strong>Export iOS and tvOS Xcode archive</strong> Steps を複数追加して、署名済みの .ipa ファイルを複数作成することもできます。
