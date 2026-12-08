@@ -208,37 +208,37 @@ Bitrise Build Cache CLI 3.20.2 以降を使用してください。それより�
 
 :::
 
-### ラッパーレスパイプラインを有効にする {#turning-on-the-wrapperless-pipeline}
+### wrapperless パイプラインの有効化 {#turning-on-the-wrapperless-pipeline}
 
-1. このマシンでパイプラインを有効にします。
+1. このマシンでパイプラインを有効化します。
 
    ```bash
    bitrise-build-cache activate xcode --wrapperless-pipeline
    ```
 
-   CLI は、この選択を `~/.bitrise-xcelerate/config.json` に `wrapperlessPipelineEnabled: true` として保存します。以降のキャッシュプロキシの再起動にもこの設定が引き継がれるため、再度フラグを渡す必要はありません。このフラグを切り替えない場合、デフォルトのラッパー + エンリッチャーのセットアップは変更されません。
+   CLI は、この選択を `~/.bitrise-xcelerate/config.json` に `wrapperlessPipelineEnabled: true` として保存します。以降のキャッシュプロキシの再起動でも、この設定が引き継がれるため、フラグをもう一度指定する必要はありません。このフラグを切り替えない場合、デフォルトの wrapper + enricher の構成には影響しません。
 
-2. Xcode プロジェクトまたは workspace を、上書き用の xcconfig に接続します。Xcode 27 では上書き設定が SwiftBuild に自動的に伝わらなくなったため、CLI は各プロジェクトのビルド構成に、管理対象の `#include?` ディレクティブを追加します。
+2. Xcode プロジェクトまたは workspace を、オーバーライド用の xcconfig に接続します。Xcode 27 以降では、オーバーライドが SwiftBuild に自動的に反映されなくなったため、CLI が、各プロジェクトのビルド設定に管理対象の `#include?` ディレクティブを追加します。
 
    ```bash
    bitrise-build-cache xcode link <path-to-.xcodeproj-or-.xcworkspace>
    ```
 
-   このコマンドは、各ビルド構成の既存の xcconfig にインクルードブロックを追記します。xcconfig がない構成では、プロジェクトの隣に `.bitrise-build-cache.xcconfig` を作成し、構成がそれを指すようにします。このコマンドは冪等です。プロジェクトを移動したあとに再実行してください。Swift Package Manager のパッケージターゲットには、このインクルードが適用されません。これらは次のステップの Bitrise ツールチェーンに依存します。ツールチェーンがない場合、ローカルのコンパイルキャッシュのみを使用します。
+   このコマンドは、各ビルド設定の既存の xcconfig に include ブロックを追記します。設定に xcconfig がない場合は、プロジェクトと同じ場所に `.bitrise-build-cache.xcconfig` を作成し、その設定が参照するように指定します。このコマンドは冪等です。プロジェクトを移動した後は、再度実行してください。Swift Package Manager のパッケージターゲットには、この include は適用されません。これらは次の手順の Bitrise ツールチェーンに依存します。ツールチェーンがない場合は、ローカルのコンパイルキャッシュのみを使用します。
 
-3. Xcode で、<strong>Xcode → Toolchains</strong> から Bitrise ツールチェーンを選択します。Xcode は、xcconfig のツールチェーン設定を IDE に対して自動的には反映しないため、初回は手動で行う必要があります。その後、⌘B でビルドします。
+3. Xcode で、<strong>Xcode</strong> > <strong>Toolchains</strong> から Bitrise ツールチェーンを選択します。Xcode は、IDE 用の xcconfig のツールチェーン設定を自動的には反映しないため、初回は手動での操作が必要です。その後、⌘B でビルドします。
 
-オフに戻すには（CLI 3.20.2 以降）、再度有効化コマンドを実行し、明示的な `false` を渡します。
+元に戻すには（CLI 3.20.2 以降）、再度有効化し、明示的な `false` を指定します。
 
 ```bash
 bitrise-build-cache activate xcode --wrapperless-pipeline=false
 ```
 
-`xcode link` が行ったプロジェクトの編集を元に戻すには、同じ project or workspace path を指定して `bitrise-build-cache xcode unlink <path>` を実行します。インクルードブロックと空の `.bitrise-build-cache.xcconfig` ファイルは削除されますが、プロジェクト内の xcconfig 参照は残ります。
+`xcode link` が行ったプロジェクトの編集を取り消すには、同じ project or workspace path を指定して `bitrise-build-cache xcode unlink <path>` を実行します。include ブロックと、空の `.bitrise-build-cache.xcconfig` ファイルが削除されますが、プロジェクト内の xcconfig への参照は残ります。
 
 ### DerivedData の場所 {#deriveddata-locations}
 
-パイプラインは、デフォルトの DerivedData ルート（`~/Library/Developer/Xcode/DerivedData`）と、Xcode の <strong>Xcode → Settings → Locations → Derived Data → Custom</strong> で設定したカスタムの場所（`IDECustomDerivedDataLocation`）を監視します。ビルドが別の場所、または複数の場所を使用している場合は、`BITRISE_XCELERATE_DERIVED_DATA_DIRS` 環境変数にコロン区切りのリストで指定すると、パイプラインがそれらすべてを監視します。
+パイプラインは、デフォルトの DerivedData ルート（`~/Library/Developer/Xcode/DerivedData`）と、Xcode の <strong>Xcode</strong> > <strong>Settings</strong> > <strong>Locations</strong> > <strong>Derived Data</strong> > <strong>Custom</strong>（`IDECustomDerivedDataLocation`）で設定したカスタムの場所を監視します。ビルドで別の場所を使用している場合や、複数の場所を使用している場合は、`BITRISE_XCELERATE_DERIVED_DATA_DIRS` 環境変数にコロン区切りのリストとして指定すると、パイプラインはそのすべてを監視します。
 
 ### ターミナルのビルドから Xcode.app のビルドをウォームアップする {#warming-xcodeapp-builds-from-terminal-builds}
 
