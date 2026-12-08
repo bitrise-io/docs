@@ -21,13 +21,13 @@ Stepは、より大きなCI/CDワークフローの中の1つのタスクです�
 
 :::important[重複したSteps]
 
-新しいStepを作成する前に、既存の(ファーストパーティまたはサードパーティの)Stepsがすでにユースケースをカバーしていないか[確認](https://www.bitrise.io/integrations/steps)することを忘れないでください。まったく新しいStepを作成するよりも、既存のStepsに新しい動作を追加する方が常に望ましいです。
+新しいStepを作成する前に、既存の（ファーストパーティまたはサードパーティの）Stepsがすでにユースケースをカバーしていないか[確認](https://www.bitrise.io/integrations/steps)することを忘れないでください。まったく新しいStepを作成するよりも、既存のStepsに新しい動作を追加する方が常に望ましいです。
 
 :::
 
 Stepには、ビルドタスクを実行するコードが含まれています。タスクを定義する入力やパラメータを設定し、Stepが生成する出力を確認して再利用できます。出力を再利用するとは、ワークフロー内の後続のStepがその出力を入力として使用できることを意味します。
 
-ファーストパーティのBitrise Stepsは[Go](https://golang.org/)で記述されていますが、Bash Stepでラップしてエントリーポイントを設定すれば、任意の言語やフレームワークを使用できます。各Stepには、コードと`step.yml`メタデータファイルを含む専用のgitリポジトリがあります。Stepを他のユーザーが利用できるようにしたい場合は、<GlossTerm baseform="step.yml">`step.yml`</GlossTerm>ファイルをBitrise Step Library(`bitrise-steplib`リポジトリ)に提出し、<GlossTerm baseform="Workflow Editor">Workflow Editor</GlossTerm>で発見・再利用できるようにする必要があります。
+ファーストパーティのBitrise Stepsは[Go](https://golang.org/)で記述されていますが、Bash Stepでラップしてエントリーポイントを設定すれば、任意の言語やフレームワークを使用できます。各Stepには、コードと`step.yml`メタデータファイルを含む専用のgitリポジトリがあります。Stepを他のユーザーが利用できるようにしたい場合は、<GlossTerm baseform="step.yml">`step.yml`</GlossTerm>ファイルをBitrise Step Library(`bitrise-steplib`リポジトリ）に提出し、<GlossTerm baseform="Workflow Editor">Workflow Editor</GlossTerm>で発見・再利用できるようにする必要があります。
 
 ## Stepの作成 {#creating-the-step}
 
@@ -89,9 +89,9 @@ Stepについての詳細な説明です。`description`プロパティには、
 以下の内容を含めるようにしてください。
 
 - Stepが何を行うか。
-- Stepが連携する外部サービス(ある場合)。
+- Stepが連携する外部サービス（ある場合）。
 - 最も重要な入力を含む設定。
-- トラブルシューティング情報:考えられる問題とその解決策。
+- トラブルシューティング情報：考えられる問題とその解決策。
 
 デフォルトでは、Stepの説明は<GlossTerm baseform="workflow">Workflow</GlossTerm> Editorで折りたたまれており、概要のみが表示されます。
 
@@ -137,7 +137,7 @@ Stepについて知りたいことがもう1つあります。それはどのよ
 
 ## Step inputs
 
-入力は、ユーザーがStepを設定するための主な方法です。たとえば、<strong>Git Clone</strong> Stepには、チェックアウトするブランチを制御する`branch`という入力があります。
+入力は、ユーザーがStepを設定するための主な手段です。たとえば、<strong>Git Clone</strong> Stepには、チェックアウトするブランチを制御する`branch`という入力があります。
 
 ```yaml
 title: Git Clone Repository
@@ -146,60 +146,60 @@ inputs:
 - branch: $BITRISE_GIT_BRANCH
 ```
 
-実装上、Step inputsは追加のメタデータと検証ルールを備えた[Environment Variables](/bitrise-ci/configure-builds/environment-variables)です。
+実装面では、Step inputsは追加のメタデータと検証ルールを持つ[Environment Variables](/bitrise-ci/configure-builds/environment-variables)です。
 
-Step inputsはWorkflow Editor上に表示され、`step.yml`内での記載順に表示されます。そのため、必須の入力や頻繁に使用する入力は上部に配置してください。
+Step inputsはWorkflow Editorに表示され、`step.yml`に記述された順序で表示されます。そのため、必須の入力や頻繁に使用される入力は先頭に配置してください。
 
-最小限の入力定義は次のとおりです。
+最小限の入力定義：
 
 ```yaml
-- install_defaults: "yes"
+- verbose_log: "no"
   opts:
-    title: Installs default Codesign Files
+    title: Enable verbose logging
     value_options:
-    - "no"
     - "yes"
+    - "no"
 ```
 
-上記の入力は`install_defaults`として定義されており、そのdefault valueは`yes`です。有効な2つの入力値については、追加の検証が行われます。
+上記の入力は`verbose_log`として定義されており、そのdefault valueは`no`です。2つの有効な入力値に対しては、追加の検証があります。
 
-入力キーには小文字の[snake case](https://en.wikipedia.org/wiki/Snake_case)形式を使用してください(`ProjectPath`や`PROJECT_PATH`ではなく`project_path`など)。
+入力キーには、小文字の[スネークケース](https://en.wikipedia.org/wiki/Snake_case)スタイルを使用してください（例：`project_path`。`ProjectPath`や`PROJECT_PATH`は使用しません）。
 
-入力は、その単一のStepプロセスの実行時にのみ公開されるため、入力キーにドメイン固有のプレフィックスを追加する必要はありません。つまり、`project_path`入力が後続のStepsの`project_path`入力と重複することはありません。
+入力は、その単一のStepプロセスに対してのみ実行時に公開されるため、入力キーにドメイン固有のプレフィックスを付ける必要はありません。つまり、`project_path`入力が、後続のStepsの`project_path`入力と重複することはありません。
 
-Stepの入力値は文字列ですが、値に対して追加の検証ルールを定義することもできます(詳細は以下を参照してください)。
+Step入力値は文字列ですが、値に対して追加の検証ルールを定義できます（後述）。
 
-可能であれば(かつ意味がある場合)、Step inputsにdefault valueを用意してください。そうすることで、BitriseユーザーにとってStepの設定が容易になります。
+可能であれば（かつ意味がある場合は）、Step inputsにdefault valueを指定してください。これにより、BitriseユーザーにとってStepの設定が簡単になります。
 
-Environment Variablesは、次の場合を除きdefault valueとして使用しないでください。
+Environment Variablesは、次の場合を除いてdefault valueとして使用しないでください：
 
 - [Bitrise CLIまたはbitrise.io](/bitrise-ci/configure-builds/environment-variables)によって公開されている場合。
-- 別のStepの出力として生成される場合(例:`$BITRISE_IPA_PATH`、`$BITRISE_AAB_PATH`)。
+- 別のStepによって出力として生成される場合（例：`$BITRISE_IPA_PATH`、`$BITRISE_AAB_PATH`）。
 
-これは、Workflow Editorが値の設定されていない必須入力を強調表示することで、該当の入力に有効な値を設定しない限りStepが動作しないことを示すためです。自動的に値が割り当てられないEnv Varを入力のdefault valueとして設定すると、Workflow Editorはその必須入力に有効な値が設定されていると認識してしまいます(デフォルトのEnv Varにまだ値が設定されていない場合でも)。
+これは、Workflow Editorが、値のない必須入力をハイライト表示することで、指定した入力に有効な値を設定しないとStepが動作しないことを示すためです。自動的に値が割り当てられないEnv Varを入力のdefault valueとして設定すると、（デフォルトのEnv Varにまだ値がない場合でも）Workflow Editorは、該当する必須入力に有効な値が設定されていると判断します。
 
-また、このような方法で特定の名前の環境変数を示唆する理由もありません。ユーザーは、異なる名前のEnv Varに同じ値を割り当てている可能性があるためです。
+また、この方法でEnvironment Variableに特定の名前を提案する理由はありません：ユーザーが、異なる名前のEnv Varに同じ値を割り当てている場合があるためです。
 
-キーと値に加えて、Step inputsには`opts`プロパティが必須です。このプロパティには、入力がStepのコードにどのように渡されるか、またWorkflow Editorでどのように表示されるかを定義するさまざまなオプションが含まれています。入力の値の候補も`opts`内で設定できます。例を見てみましょう。
+キーと値に加えて、Step inputsには`opts`プロパティが必須です。このプロパティには、入力をStepのコードにどのように渡すか、およびWorkflow Editorにどのように表示するかを定義するさまざまなオプションが含まれます。入力で指定できる値も、`opts`で設定できます。例を見てみましょう。
 
-### Step inputsの命名と説明 {#naming-and-describing-step-inputs}
+### Step inputsの名前と説明 {#naming-and-describing-step-inputs}
 
-Stepの入力には、Step自体と同様に、名前、概要、説明を設定できます。これらを定義するには:
+Step入力には、Step自体と同じように、名前、サマリー、説明を設定できます。これらを定義するには：
 
-1. Stepの入力に`opts`プロパティを含めます。
-1. `opts`の下に、`title`、`summary`、`description`オプションを設定します。
+1. Step入力に`opts`プロパティを含めます。
+1. `opts`の下に、`title`、`summary`、`description`オプションを指定します。
 
-:::tip[説明と概要]
+:::tip[説明とサマリー]
 
-`description`と`summary`はどちらもMarkdown形式に対応しています。
+`description`と`summary`は、どちらもMarkdown形式に対応しています。
 
 :::
 
-- `title`:入力の分かりやすい名前です。入力キーと大きく異なるべきではありませんが、生のYMLキーよりも柔軟性があります。たとえば、`apk_signature_scheme`と`APK Signature Scheme`。
-- `summary`:説明の短縮版で、入力の概要をすばやく把握できます。Bitrise Workflow Editorでは、Stepをクリックすると、デフォルトで入力の概要が表示されます。
-- `description`:入力についてのより深く詳細な説明を記載します。デフォルトではWorkflow Editorに表示されず、ユーザーが該当の入力をクリックした場合にのみ表示されます。
+- `title`：入力のわかりやすい名前です。入力キーとあまり大きく異なるべきではありませんが、生のYMLキーよりも柔軟に設定できます。例：`apk_signature_scheme`、`APK Signature Scheme`
+- `summary`：説明の短縮版で、入力の概要を簡潔に示します。Bitrise Workflow Editorでは、Stepをクリックすると、デフォルトで入力のサマリーが表示されます。
+- `description`：入力の詳細な説明を提供します。デフォルトではWorkflow Editorに表示されず、ユーザーが該当の入力をクリックした場合にのみ表示されます。
 
-以下に例を示します。
+例：
 
 ```yaml
 - track: alpha
@@ -215,7 +215,7 @@ Stepの入力には、Step自体と同様に、名前、概要、説明を設定
 
 ### 必須の入力 {#required-inputs}
 
-入力が必須としてマークされている場合(かつdefault valueが定義されていない場合)、ユーザーは静的な文字列、または空でない文字列に解決される環境変数のいずれかの値を指定する必要があります。
+入力が必須としてマークされている場合（かつdefault valueが定義されていない場合）、ユーザーは静的な文字列、または空でない文字列に解決される環境変数のいずれかの値を指定する必要があります。
 
 必須の入力は、Workflow Editor上で<strong>REQUIRED</strong>としても表示され、変更の保存時に検証されます。
 
@@ -238,11 +238,11 @@ Stepの入力を必須としてマークするには、`opts`プロパティのi
     is_expand: true
 ```
 
-`true`に設定すると、`$BITRISE_PROJECT_PATH`の値が展開され、`project_path`の文字列入力として使用されます。`false`に設定すると、文字列値`$BITRISE_PROJECT_PATH`が展開されずにそのまま使用されます(この場合、project locationが見つからないため、このStepは失敗します)。
+`true`に設定すると、`$BITRISE_PROJECT_PATH`の値が展開され、`project_path`の文字列入力として使用されます。`false`に設定すると、文字列値`$BITRISE_PROJECT_PATH`が展開されずにそのまま使用されます（この場合、project locationが見つからないため、このStepは失敗します）。
 
 :::warning[Step CodeでのEnv Varの読み取り]
 
-可能であれば、`step.yml`を通じてStep inputsとして公開せずにEnvironment Variablesを読み取ることは避けてください。これにより、ユーザーがStepの動作を設定・理解しやすくなるだけでなく、入力の検証(必須入力、default value、値のオプションなど)を手動で記述する必要もなくなります。
+可能であれば、`step.yml`を通じてStep inputsとして公開せずにEnvironment Variablesを読み取ることは避けてください。これにより、ユーザーがStepの動作を設定・理解しやすくなるだけでなく、入力の検証（必須入力、default value、値のオプションなど）を手動で記述する必要もなくなります。
 
 :::
 
@@ -291,8 +291,8 @@ Stepのカテゴリを設計する際は、以下の点に注意してくださ�
 
 現時点では、文字列のリストはStepの入力タイプとしてサポートされていません。リストのような入力には、以下の規則が使用されます。
 
-- 入力のキーには`list`サフィックスを付けることを強く推奨します(例:`input_path_list`)。
-- Stepのコードは、改行文字(\n)で分割して入力値を解析する必要があります(例:`first value\nsecond value`)。分割後は、空の項目を除外することを忘れないでください。
+- 入力のキーには`list`サフィックスを付けることを強く推奨します（例：`input_path_list`)。
+- Stepのコードは、改行文字（\n)で分割して入力値を解析する必要があります（例：`first value\nsecond value`)。分割後は、空の項目を除外することを忘れないでください。
 - 入力の`summary`と`description`には、その入力が値のリストであることと、そのフォーマット方法を明確に記載してください。
 
 
@@ -323,9 +323,9 @@ Stepの出力にもStep inputsと同じ制限が適用されます。詳細は�
 
 ## Stepの依存関係 {#step-dependencies}
 
-Stepのコードは、ローカルのCLIツールに依存したり、外部のAPIとやり取りしたりすることがよくあります。Stepsはさまざまな環境(macOSやLinux、異なるOSバージョンでプリインストールされているツールも異なる環境)で実行されるため、Stepがそれらすべての環境で動作することを確認することが重要です。
+Stepのコードは、ローカルのCLIツールに依存したり、外部のAPIとやり取りしたりすることがよくあります。Stepsはさまざまな環境（macOSやLinux、異なるOSバージョンでプリインストールされているツールも異なる環境）で実行されるため、Stepがそれらすべての環境で動作することを確認することが重要です。
 
-OSの依存関係マネージャー(APTおよびHomebrew)からの依存関係を宣言できます。Stepの依存関係は、Stepが実行される前にBitrise CLIによってインストールされます。Bitriseの<GlossTerm baseform="stack">スタック</GlossTerm>にプリインストールされていることがわかっている場合でも、将来のスタックでは当てはまらない可能性があるため、すべての依存関係をリストしてください。
+OSの依存関係マネージャー（APTおよびHomebrew）からの依存関係を宣言できます。Stepの依存関係は、Stepが実行される前にBitrise CLIによってインストールされます。Bitriseの<GlossTerm baseform="stack">スタック</GlossTerm>にプリインストールされていることがわかっている場合でも、将来のスタックでは当てはまらない可能性があるため、すべての依存関係をリストしてください。
 
 ```yaml
 deps:
@@ -339,11 +339,11 @@ Stepの依存関係がOSの依存関係マネージャーにパッケージ化�
 
 - `curl`の`--retry --connect-timeout 10 --max-time 30`フラグなど、信頼性の高いダウンロードのためにネットワークのリトライを追加します。
 - 可能な限り、チェックサムと署名の検証を使用します。
-- 信頼して管理しているドメイン(または依存関係の公式ソースとして記載されているドメイン)からのみダウンロードするようにしてください。
-- 依存関係管理の手段としてgit submoduleを使用しないでください:Stepの実行時にクローンされません。 
+- 信頼して管理しているドメイン（または依存関係の公式ソースとして記載されているドメイン）からのみダウンロードするようにしてください。
+- 依存関係管理の手段としてgit submoduleを使用しないでください：Stepの実行時にクローンされません。 
 
 ### Env Varを使用したStepリポジトリ内のファイルへのアクセス {#accessing-files-in-the-step-repo-with-an-env-var}
 
 Stepに必要なバイナリ、アセット、その他のファイルをStepリポジトリにバンドルして保持する必要がある場合は、`step.yml`ファイルやStepのコードと一緒に含めることができます。Bitrise CLIは、これらのファイルにいつでもアクセスできるようにする`$BITRISE_STEP_SOURCE_DIR`という環境変数を自動的にエクスポートします。
 
-たとえば、Stepのリポジトリのルートにある`.jar`ファイルには、次のようにアクセスできます:`$BITRISE_STEP_SOURCE_DIR/mytool.jar`
+たとえば、Stepのリポジトリのルートにある`.jar`ファイルには、次のようにアクセスできます：`$BITRISE_STEP_SOURCE_DIR/mytool.jar`
