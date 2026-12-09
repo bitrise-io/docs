@@ -30,29 +30,29 @@ SCIMプロビジョニングには、検証済みドメインとSCIMの認証情
 
    Oktaについては、[SCIMプロビジョニングガイド](/bitrise-platform/accounts/saml-sso-in-bitrise/setting-up-okta-sso-for-bitrise#setting-up-scim-provisioning-in-okta)をご確認ください。
 
-## SCIMによるworkspaceおよび製品ロールの管理 {#managing-workspace-and-product-roles-via-scim}
+## SCIMによるworkspaceとプロダクトロールの管理 {#managing-workspace-and-product-roles-via-scim}
 
-デフォルトでは、SCIM経由でプロビジョニングされたすべてのユーザーにViewerロールが付与され、製品へのアクセス権は付与されません。IdPがSCIMの`roles`属性をサポートしている場合、<GlossTerm baseform="workspace">Workspace</GlossTerm>と製品ロールの割り当てを自動化し、最初から適切なアクセス権でユーザーをプロビジョニングできます。
+デフォルトでは、SCIMでプロビジョニングされたユーザーにはViewerロールが付与され、プロダクトへのアクセス権は付与されません。IdPがSCIM `roles`属性をサポートしている場合は、<GlossTerm baseform="workspace">workspace</GlossTerm>とプロダクトロールの割り当てを自動化できます。これにより、ユーザーは最初から適切なアクセス権でプロビジョニングされます。
 
 ### 利用可能なworkspaceロール {#available-workspace-roles}
 
-| SCIMの値 | Workspaceロール | Description |
+| SCIMの値 | Workspaceロール | 説明 |
 |---|---|---|
-| `workspace:workspace_viewer` | Viewer | 新規メンバーのデフォルトロールです。Workspaceのリソースを閲覧できますが、アプリやプロジェクトを作成することはできません。|
-| `workspace:workspace_contributor` | Contributor | 新しいアプリやプロジェクトを作成できます。Workspace settingsの変更やメンバーの管理はできません。|
-| `workspace:workspace_manager` | Manager | Workspace settingsの変更、メンバーの管理、インテグレーションとインフラストラクチャの管理ができます。|
+| `workspace:workspace_viewer` | Viewer | 新規メンバーのデフォルトロールです。workspaceのリソースを表示できますが、アプリやプロジェクトは作成できません。 |
+| `workspace:workspace_contributor` | Contributor | 新しいアプリとプロジェクトを作成できます。workspace settingsの変更やメンバーの管理はできません。 |
+| `workspace:workspace_manager` | Manager | workspace settingsの変更、メンバーの管理、連携とインフラストラクチャの管理ができます。 |
 
-権限の詳細については、[Workspacesにおけるロールと権限](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/roles-and-permissions-in-workspaces)をご覧ください。
+権限の詳細については、[Workspacesのロールと権限](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/roles-and-permissions-in-workspaces)を参照してください。
 
-### 利用可能な製品ロール {#available-product-roles}
+### 利用可能なプロダクトロール {#available-product-roles}
 
-| SCIMの値 | Product role | Description |
+| SCIMの値 | プロダクトロール | 説明 |
 |---|---|---|
-| `rde:rde_admin` | RDE User | WorkspaceでRemote Dev Environmentセッションを作成および管理できます。|
+| `rde:rde_admin` | RDE User | workspaceでRemote Dev Environmentセッションを作成および管理できます。 |
 
-プロジェクトレベルのBitrise CIおよびRelease Managementロールは、SCIM経由で割り当てることはできません。代わりに<strong>Collaboration</strong>ページで設定してください。[Workspacesにおけるロールと権限](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/roles-and-permissions-in-workspaces)をご覧ください。
+プロジェクトレベルのBitrise CIロールとRelease Managementロールは、SCIMでは割り当てられません。代わりに、<strong>Collaboration</strong>ページで設定してください。[Workspacesのロールと権限](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/roles-and-permissions-in-workspaces)を参照してください。
 
-これら3つの値のみがSCIMで受け付けられます。Workspaceが独自のworkspaceレベルロールを定義している場合は、[カスタムworkspaceロールとSCIM](#custom-workspace-roles-and-scim)をご覧ください。
+SCIMが受け付けるのは、この3つの値のみです。workspaceで独自のworkspaceレベルのロールも定義している場合は、[カスタムworkspaceロールとSCIM](#custom-workspace-roles-and-scim)を参照してください。
 
 ### ロール割り当ての仕組み {#how-role-assignment-works}
 
@@ -124,9 +124,9 @@ SCIMリクエストに`roles`属性が含まれている場合、Bitriseはそ�
 
 ### カスタムworkspaceロールとSCIM {#custom-workspace-roles-and-scim}
 
-メンバーのworkspaceロールは、Workspaceが定義する<GlossTerm baseform="custom role">カスタムロール</GlossTerm>にすることもできます。作成方法と割り当て方法については、[カスタムロール](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/custom-roles/custom-roles-overview)をご覧ください。SCIM経由でメンバーをプロビジョニングする際に留意すべき点が2つあります。
+メンバーのworkspaceロールには、workspaceで定義する<GlossTerm baseform="custom role">カスタムロール</GlossTerm>も指定できます。カスタムロールの作成方法と割り当て方法については、[カスタムロール](/bitrise-platform/workspaces/collaboration-and-permissions-in-workspaces/custom-roles/custom-roles-overview)を参照してください。SCIM経由でメンバーをプロビジョニングする場合は、次の2点に注意してください。
 
-- <strong>IdPはカスタムロールを割り当てられません。</strong> `roles`属性は3つの組み込み値のみを受け付けます。リクエストがそれ以外を指定した場合、Bitriseはそれを拒否し、メンバーは既存のロールを保持します。
-- <strong>SCIMのプッシュはカスタムロールを置き換えます。</strong> メンバーが一度に持てるworkspaceロールは1つのため、IdPが送信する組み込みロールは、Bitrise上で誰かが割り当てたカスタムロールを含め、メンバーが以前保持していたロールを置き換えます。空の`roles`配列も同様に、メンバーをViewerに戻します。
+- <strong>IdPからカスタムロールは割り当てられません。</strong> `roles`属性で指定できるのは、3つの組み込みの値のみです。リクエストでそれ以外の値を指定すると、Bitriseはそのリクエストを拒否し、メンバーの既存のロールは変更されません。
+- <strong>SCIMのプッシュでカスタムロールが置き換えられます。</strong> メンバーが同時に持てるworkspaceロールは1つのため、IdPが送信する組み込みロールが、メンバーが以前持っていたロール（Bitriseで割り当てられたカスタムロールを含む）に置き換わります。`roles`配列が空の場合も同様で、メンバーはViewerに戻ります。
 
-メンバーにカスタムロールを保持させたい場合は、そのメンバーに対するSCIMリクエストから`roles`属性を除外してください。Bitriseは、`roles`が存在する場合にのみworkspaceロールを変更します。
+メンバーにカスタムロールを維持させたい場合は、そのメンバーに対するSCIMリクエストから`roles`属性を除外してください。Bitriseがworkspaceロールを変更するのは、`roles`が存在する場合のみです。
