@@ -294,6 +294,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "bitrise-api/api-reference/build-test-cases",
+          label: "List the test cases of a build",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "bitrise-api/api-reference/build-test-results",
           label: "Get the test results of a build",
           className: "api-method get",
