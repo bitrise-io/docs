@@ -19,12 +19,6 @@ Use a warm pool when you need sessions right away, for example:
 
 Warm pools aren't available on free-trial workspaces.
 
-:::warning[Alpha feature]
-
-Warm pools are in alpha, as the **Alpha** badge in the RDE UI shows. Pool configuration, the way a claimed session is personalized, and the related CLI commands, MCP tools, and API endpoints can change in backwards-incompatible ways without notice. Expect to adjust your templates, scripts, and automation.
-
-:::
-
 ## How a warm pool works
 
 A warm pool has two parts: a stored session configuration and a pool size. The workspace owns the pool.
@@ -39,7 +33,7 @@ A warm session is a regular session that waits to be claimed, and it costs machi
 
 ## Who can use a pool
 
-Every member of the <GlossTerm baseform="workspace">workspace</GlossTerm> with RDE access sees the pool, claims from it, and manages it. A [Workspace API token](/bitrise-platform/workspaces/workspace-api-token) can reach it from CI.
+Every member of the <GlossTerm baseform="workspace">workspace</GlossTerm> with RDE access sees the pool, claims from it, and manages it. A [workspace API token](/bitrise-platform/workspaces/workspace-api-token) can reach it from CI.
 
 The pool stores the template's Shared and **On create** inputs as plain values, encrypted at rest when marked secret. Whoever claims a session fills in the **On claim** and **On restore** inputs. [Saved inputs](/bitrise-rde/configuration/saved-inputs) are personal, so a pool can't reference them: there is no single person whose saved inputs it could use.
 
@@ -47,7 +41,7 @@ The pool stores the template's Shared and **On create** inputs as plain values, 
 
 A session claimed from a pool is yours, like a session you create yourself: only you see and manage it. A warm session is booted before anyone claims it, so it has nothing personal on it until the claim. When you claim it, Bitrise sets up your SSH key and Claude credentials, if you supplied them, signs you in to GitHub if you turned on the [GitHub integration](/bitrise-rde/configuration/github-integration), and then runs the template's **On claim** hook with your **On claim** inputs. See [Using hooks with a warm pool](/bitrise-rde/configuration/lifecycle-hooks#using-hooks-with-a-warm-pool).
 
-To share a claimed session instead, choose **Workspace** as the owner when you claim it. Every member then sees and manages it under **Workspace sessions**, with you recorded as its creator. Sessions claimed with a Workspace API token, and the device sessions a [preview link](/bitrise-rde/devices/device-preview-links) opens, always belong to the workspace.
+To share a claimed session instead, choose **Workspace** as the owner when you claim it. Every member then sees and manages it under **Workspace sessions**, with you recorded as its creator. Sessions claimed with a workspace API token, and the device sessions a [preview link](/bitrise-rde/devices/device-preview-links) opens, always belong to the workspace.
 
 ## Creating a pool
 
@@ -140,7 +134,7 @@ Bitrise checks every pool regularly and keeps it at its size. A few things to kn
 
 ## Scaling a pool on a schedule
 
-Warm sessions cost machine time while idle, so keep the pool size at what demand needs. Changing the size is a single call, which makes a schedule easy: warm the pool up for business hours and drain it in the evening. A cron job with a Workspace API token does it:
+Warm sessions cost machine time while idle, so keep the pool size at what demand needs. Changing the size is a single call, which makes a schedule easy: warm the pool up for business hours and drain it in the evening. A cron job with a workspace API token does it:
 
 ```bash
 0 8  * * 1-5  BITRISE_TOKEN=bitwat_… bitrise-cli rde warm-pool set-size ios-reviewers 3 --workspace WORKSPACE_ID -q

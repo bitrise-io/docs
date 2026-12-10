@@ -14,28 +14,28 @@ import GlossTerm from '@site/src/components/GlossTerm';
 | POST /apps/\{app-slug\}/builds | 新しいビルドを<GlossTerm baseform="trigger">トリガー</GlossTerm>します。 | Owner、Admin、またはDeveloper |
 | POST /apps/\{app-slug\}/builds/\{build-slug\}/abort | 特定のビルドを中止します。 | Owner、Admin、またはDeveloper |
 
-Bitrise APIを使用してビルドをトリガーおよび中止できます。ビルドのパラメータ(使用するブランチ、タグ、gitコミットなど)を定義します。カスタム[Environment Variables](/bitrise-ci/configure-builds/environment-variables)も定義できます。
+Bitrise APIを使用してビルドをトリガーおよび中止できます。ビルドのパラメータ（使用するブランチ、タグ、gitコミットなど）を定義します。カスタム[Environment Variables](/bitrise-ci/configure-builds/environment-variables)も定義できます。
 
 
 ## APIで新しいビルドをトリガーする {#triggering-a-new-build-with-the-api}
 
-Bitrise APIで新しいビルドをトリガーするには、`POST /apps/{APP-SLUG}/builds`エンドポイントを呼び出します。アプリのスラッグと、JSONオブジェクト内の少なくとも1つのビルドパラメータを指定する必要があります。
+Bitrise APIで新しいビルドをトリガーするには、`POST /apps/{APP-SLUG}/builds`エンドポイントを呼び出します。アプリスラッグと、少なくとも1つのビルドパラメーターをJSONオブジェクトで指定する必要があります。
 
-- gitタグまたはgitコミットハッシュ
+- Gitタグまたはgitコミットハッシュ
 - ブランチ
-- <GlossTerm baseform="workflow">Workflow</GlossTerm>IDまたは<GlossTerm baseform="pipeline">Pipeline</GlossTerm>ID
+- <GlossTerm baseform="workflow">Workflow</GlossTerm> IDまたは<GlossTerm baseform="pipeline">Pipeline</GlossTerm> ID
 
-:::note[必要なロール]
+:::note[Required role]
 
-APIを使用して新しいビルドをトリガーするには、アプリのチームでdeveloper、admin、またはownerのロールを持っている必要があります。
+APIを使用して新しいビルドをトリガーするには、アプリのチームでdeveloper、admin、またはownerのロールが必要です。
 
-ユーザーロールの完全なリストとロールのチートシートについては、[Bitrise CIのロールと権限](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を確認してください。
+ユーザーロールの完全な一覧とロールのチートシートについては、[Roles and permissions for Bitrise CI](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci)を参照してください。
 
 :::
 
-JSONオブジェクトには、`type`キーと、そのキーの値として`bitrise`を持つ`hook_info`オブジェクトも含める必要があります。
+JSONオブジェクトには、`type`キーを持つ`hook_info`オブジェクトも含める必要があり、そのキーの値は`bitrise`にします。
 
-次に、`branch`パラメータの値として`main`を指定する最小限のサンプルJSON本文を示します。
+次は、`branch`パラメーターの値として`main`を指定した、最小限のJSONボディの例です。
 
 ```json
 {
@@ -48,7 +48,7 @@ JSONオブジェクトには、`type`キーと、そのキーの値として`bit
 }
 ```
 
-こちらは、`main`ブランチで`prod` Workflowを使用してビルドをトリガーするためのcurlリクエストの構文です。
+次は、`main`ブランチで`prod` Workflowを使ってビルドをトリガーするcurlリクエストの構文です。
 
 ```bash
 curl -X 'POST' \
@@ -67,17 +67,17 @@ curl -X 'POST' \
 }'
 ```
 
-:::tip[インタラクティブなcURL呼び出しコンフィギュレーター]
+:::tip[Interactive cURL call configurator]
 
-アプリの[bitrise.io](https://www.bitrise.io)ページで`Start/Schedule a build`ボタンをクリックし、ポップアップで`Advanced`モードに切り替えると、インタラクティブなcURL呼び出しコンフィギュレーターを利用できます。ポップアップの下部には、ポップアップで指定したパラメータに基づく`curl`呼び出しが表示されます。
+アプリの[bitrise.io](https://www.bitrise.io)ページで`Start/Schedule a build`ボタンをクリックし、ポップアップで`Advanced`モードに切り替えると、インタラクティブなcURL呼び出しコンフィギュレーターを利用できます。ポップアップの下部には、ポップアップで指定したパラメーターに基づく`curl`呼び出しが表示されます。
 
 :::
 
-前の例では、このJSONペイロードを文字列として渡しました。正確には、文字列にシリアライズされたJSONオブジェクトとして渡しています。
+前の例では、このJSONペイロードを文字列として渡しました。正確には、文字列にシリアライズしたJSONオブジェクトです。
 
-オブジェクトとして渡すこともできます(たとえば、JavaScriptから呼び出したい場合)。その場合は、ルートの`payload`要素を含めるか、またはJSONオブジェクトを`payload` POSTパラメータの値として設定します。
+オブジェクトとして渡すこともできます（例えば、JavaScriptから呼び出す場合）。その場合は、ルートの`payload`要素を含めるか、JSONオブジェクトをPOSTパラメーター`payload`の値として設定します。
 
-こちらは、`payload`パラメータを使用したjQueryの例です。
+次は、`payload`パラメーターを使用するjQueryの例です。
 
 ```javascript
 $.post("https://api.bitrise.io/v0.1/apps/APP-SLUG/builds/", {
@@ -93,7 +93,7 @@ $.post("https://api.bitrise.io/v0.1/apps/APP-SLUG/builds/", {
 })
 ```
 
-ビルドをトリガーする際には、さまざまなビルドパラメータを指定できます。パラメータは`build_params`オブジェクトに設定します。
+ビルドをトリガーするときには、複数のビルドパラメーターを指定できます。パラメーターは`build_params`オブジェクトに設定します。
 
 ### ビルドするブランチ、コミット、タグの設定 {#setting-a-branch-commit-or-tag-to-build}
 
@@ -219,7 +219,7 @@ curl -X 'POST' \
 
 ### Environment Variablesの指定 {#specifying-environment-variables}
 
-ビルドに追加の[Environment Variables](/bitrise-ci/configure-builds/environment-variables)(環境変数)を定義できます。これらの追加の変数は`Secrets`と`App Env Vars`の間の優先順位で処理されるため、ビルド設定で定義された環境変数(App Env Varsなど)を上書きすることはできず、[Secrets](/bitrise-ci/configure-builds/secrets)のみを上書きできます。
+ビルドに追加の[Environment Variables](/bitrise-ci/configure-builds/environment-variables)（環境変数）を定義できます。これらの追加の変数は`Secrets`と`App Env Vars`の間の優先順位で処理されるため、ビルド設定で定義された環境変数（App Env Varsなど）を上書きすることはできず、[Secrets](/bitrise-ci/configure-builds/secrets)のみを上書きできます。
 
 追加の環境変数はenvironmentsパラメータで定義します。このパラメータは<strong>オブジェクトの配列</strong>である必要があり、配列の各項目には少なくとも`key`プロパティを含める必要があります。これには次を含める必要があります。
 

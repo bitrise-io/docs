@@ -1,0 +1,173 @@
+---
+title: "OpenAI Codex への Bitrise MCP サーバーのインストール"
+description: "OpenAI Codex に Bitrise MCP サーバーを OAuth で追加します。うまくいかない場合は、パーソナルアクセストークンまたはローカルサーバーを使用します。"
+sidebar_label: "OpenAI Codex"
+sidebar_position: 8
+slug: /bitrise-platform/ai/bitrise-mcp/installing-the-bitrise-mcp-server/install-codex
+---
+## 前提条件 {#prerequisites}
+
+1. OpenAI Codex のlatest versionがインストールされていること（CLIまたは IDE 拡張機能。[Codex の公式ドキュメント](https://developers.openai.com/codex)を参照）
+2. Bitriseアカウント
+3. ローカルセットアップの場合：[Go](https://go.dev/)（1.25以上）がインストールされていることと、Bitriseの PAT
+
+## Bitrise MCPサーバーの設定 {#bitrise-mcp-server-configuration}
+
+Codex は、MCPサーバーを`config.toml`ファイルに保存します。サーバーごとに1つの`[mcp_servers.<name>]`テーブルを使用します。Codex のCLI、IDE 拡張機能、Codex デスクトップアプリは、同じ設定を共有します。
+
+- <strong>グローバル設定</strong>：`~/.codex/config.toml`（`~`はホームディレクトリ）
+- <strong>プロジェクト固有</strong>：プロジェクトディレクトリ内の`.codex/config.toml`（Codex は信頼済みのプロジェクトでのみ読み込みます）
+
+ファイルは手動で編集することも、`codex mcp`コマンドを使用して編集することもできます。手動で変更した場合は、新しい Codex セッションを開始して反映してください。
+
+### リモートサーバーのセットアップ（Streamable HTTP）：推奨 {#remote-server-setup-streamable-http--recommended}
+
+リモートサーバーは、OAuthを使用して、Bitriseアカウントで認証します。トークンをコピーして貼り付ける必要はありません。
+
+1. サーバーを追加します。
+   ```bash
+   codex mcp add bitrise --url https://mcp.bitrise.io
+   ```
+   または、`~/.codex/config.toml`に自分で追加します。
+   ```toml
+   [mcp_servers.bitrise]
+   url = "https://mcp.bitrise.io"
+   ```
+2. サインインします。
+   ```bash
+   codex mcp login bitrise
+   ```
+   Codex がブラウザーを開きます。Bitriseにログインして（または既存のセッションを確認して）、同意画面を承認してください。ブラウザーのないマシンでは、`codex mcp login bitrise --no-browser`を実行し、表示されるURLを開きます。
+3. Codex が動作することを確認します：[確認](#verification)。
+
+#### フォールバック：PAT による認証 {#fallback-pat-based-authentication}
+
+お使いの環境でOAuthのサインインが機能しない場合は、パーソナルアクセストークンを使用します。
+
+1. [Account Settings → Security](https://app.bitrise.io/me/account/security)で[Bitrise API トークンを作成します](https://devcenter.bitrise.io/api/authentication)。
+2. トークンを環境変数としてエクスポートします。新しいターミナルでも常に使用できるようにするには、`~/.zshrc`などのシェルプロファイルにこの行を追加します。
+   ```bash
+   export BITRISE_TOKEN=your_token_here
+   ```
+3. `~/.codex/config.toml`で、この変数を参照します。Codex はその値をベアラートークンとして送信するため、トークン自体がファイルに書き込まれることはありません。
+   ```toml
+   [mcp_servers.bitrise]
+   url = "https://mcp.bitrise.io"
+   bearer_token_env_var = "BITRISE_TOKEN"
+   ```
+4. `BITRISE_TOKEN`が設定されているシェルから Codex アプリサーバーを再起動して、変数を読み込ませます。
+   ```bash
+   codex app-server daemon restart
+   ```
+5. Codex が動作することを確認します：[確認](#verification)。同じシェルから`codex`を起動してください。
+
+:::note
+
+Codex のCLIは、バックグラウンドのアプリサーバーに接続します。このアプリサーバーは、起動時の環境を保持します。アプリサーバーの起動後に`BITRISE_TOKEN`をエクスポートしても、アプリサーバーを再起動するまで Codex には認識されません。新しいターミナルを開いても変わりません（[アプリサーバーデーモンの README](https://github.com/openai/codex/blob/main/codex-rs/app-server-daemon/README.md)を参照）。[サーバーが failed と表示される](#server-shows-as-failed)も参照してください。
+
+:::
+
+### ローカルサーバーのセットアップ（Go が必要） {#local-server-setup-go-required}
+
+ローカルサーバーは stdio モードで実行され、パーソナルアクセストークンで認証します（stdio モードでは、ブラウザーでのOAuthフローはありません）。
+
+1. Bitriseを Codex に追加します。方法は2つあります。
+
+   - トークンを`config.toml`に保存します。次のコマンドを実行します。
+
+   ```bash
+   codex mcp add bitrise --env BITRISE_TOKEN=YOUR_BITRISE_PAT -- go run github.com/bitrise-io/bitrise-mcp/v2@v2
+   ```
+
+   Codex はトークンを`~/.codex/config.toml`の`[mcp_servers.bitrise.env]`の下にプレーンテキストで書き込み、サーバーの起動時に渡します。シェルで何かをエクスポートする必要はありません。ファイルを読み取れる人はだれでもトークンを読み取れるため、ファイルは非公開にして、共有したりコミットしたりしないでください。
+
+   - トークンを`config.toml`に保存しません。トークンなしで、サーバーを`~/.codex/config.toml`に追加します。
+
+   ```toml
+   [mcp_servers.bitrise]
+   command = "go"
+   args = ["run", "github.com/bitrise-io/bitrise-mcp/v2@v2"]
+   env_vars = ["BITRISE_TOKEN"]
+   ```
+
+   Codex は、Codex アプリサーバーの環境から`BITRISE_TOKEN`を転送するため、トークンはシェル環境に残ります。トークンをエクスポートします。
+
+   ```bash
+   export BITRISE_TOKEN=your_token_here
+   ```
+
+   同じシェルからアプリサーバーを再起動して、変数を読み込ませます。
+
+   ```bash
+   codex app-server daemon restart
+   ```
+
+   :::note
+
+   Codex のCLIは、バックグラウンドのアプリサーバーに接続します。このアプリサーバーは、起動時の環境を保持します。アプリサーバーの起動後に`BITRISE_TOKEN`をエクスポートしても、アプリサーバーを再起動するまで Codex には認識されません。新しいターミナルを開いても変わりません（[アプリサーバーデーモンの README](https://github.com/openai/codex/blob/main/codex-rs/app-server-daemon/README.md)を参照）。[サーバーが failed と表示される](#server-shows-as-failed)も参照してください。
+
+   :::
+
+2. Codex が動作することを確認します：[確認](#verification)。オプション B の場合は、同じシェルから`codex`を起動してください。
+
+## 確認 {#verification}
+
+1. <strong>設定済みのサーバーをCheck</strong>：
+   ```bash
+   codex mcp list
+   ```
+2. <strong>Codex で接続をCheck</strong>：`codex`で Codex を起動し、入力欄に`/mcp`と入力すると、接続されているサーバーとそのツールが表示されます。
+3. <strong>プロンプトでテストする</strong>：
+   ```
+   List my Bitrise projects
+   ```
+
+## 高度な設定 {#advanced-configuration}
+
+特定のツールセットの有効化と無効化については、[ツール](/bitrise-platform/ai/bitrise-mcp/tools)をご覧ください。ツールセットを変更するには、サーバーのURLに`toolset`クエリパラメーターを追加します（ローカルサーバーの場合は、代わりに`ENABLED_TOOLSET`環境変数を設定します）。
+
+```toml
+[mcp_servers.bitrise]
+url = "https://mcp.bitrise.io/?toolset=apps,builds,workspaces"
+```
+
+タスクに、有効にしていないツールセットのツールが必要な場合、エージェントは`list_toolset`を呼び出して、追加するツールセットを確認できます。
+
+Codex は、`startup_timeout_sec`（デフォルトは10秒）、`tool_timeout_sec`（デフォルトは60秒）、`enabled_tools`リストと`disabled_tools`リストなど、サーバーごとの設定もサポートしています。完全な一覧については、[Codex のMCPドキュメント](https://developers.openai.com/codex/mcp)をご覧ください。
+
+## トラブルシューティング {#troubleshooting}
+
+### 認証の問題 {#authentication-issues}
+
+- <strong>OAuthフローでブラウザーが開かない</strong>：`codex mcp login bitrise --no-browser`を実行してURLを手動で開くか、PAT による認証に切り替えてください
+- <strong>Tokenの有効期限切れ（PAT）</strong>：新しいBitriseトークンを生成し、環境変数を更新して、`codex app-server daemon restart`でアプリサーバーを再起動してください
+- <strong>Authenticationに失敗した</strong>：`codex mcp login bitrise`をもう一度実行するか、`codex mcp remove bitrise`でサーバーを削除してセットアップをやり直してください
+- <strong>Check PAT が有効かどうかを確認する</strong>：Bitrise APIは、`Bearer`プレフィックスなしでトークンを受け取ります。`200`レスポンスは、トークンが有効であることを示します。
+    ```bash
+    curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: $BITRISE_TOKEN" https://api.bitrise.io/v0.1/me
+    ```
+
+### 設定の問題 {#configuration-issues}
+
+#### サーバーが failed と表示される {#server-shows-as-failed}
+
+Codex の`/mcp`に`bitrise: failed (0 tools)`と表示され、PAT またはローカルサーバーを使用している場合は、Codex アプリサーバーに環境変数が渡されていない可能性があります。アプリサーバーはバックグラウンドで実行され、起動時の環境を保持するため、後からエクスポートした変数は認識されません。`codex doctor`を実行して確認してください。`bearer token env var BITRISE_TOKEN is not set`と表示されます。
+
+1. 現在のシェルで変数がエクスポートされていることを確認します。
+    ```bash
+    env | grep -c '^BITRISE_TOKEN='
+    ```
+    エクスポートされている場合、出力は`1`です。
+2. そのシェルからアプリサーバーを再起動し、同じシェルから`codex`をもう一度起動します。
+    ```bash
+    codex app-server daemon restart
+    ```
+
+それでもサーバーが failed と表示される場合は、`codex app-server daemon stop`でアプリサーバーを停止し、`codex`をもう一度起動してください。
+
+#### その他の設定の問題 {#other-configuration-issues}
+
+- <strong>無効な TOML</strong>：`~/.codex/config.toml`の構文を確認してください。各サーバーには、専用の`[mcp_servers.<name>]`テーブルが必要です
+- <strong>プロジェクトレベルの設定が無視される</strong>：Codex は、信頼済みのプロジェクトでのみ`.codex/config.toml`を読み込みます
+- <strong>サーバーが時間内に起動しない</strong>：サーバーの`startup_timeout_sec`を引き上げてください。`go run`コマンドは、初回実行時にデフォルトの10秒より時間がかかることがあります
+- <strong>Tools not appearing</strong>：Codex で`/mcp`を実行してサーバーの状態を確認し、Codex を再起動してください

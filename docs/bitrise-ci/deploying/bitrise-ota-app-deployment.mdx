@@ -1,6 +1,6 @@
 ---
 title: "Bitrise OTA app deployment"
-description: "Bitrise has an integrated app deployment system you can use to distribute your apps and other build artifacts. You can distribute your apps over the air for your app’s team members or any stakeholder, even if they don't have a Bitrise account."
+description: "Bitrise has an integrated app deployment system you can use to distribute your apps and other build artifacts. You can distribute your apps over the air for your project’s team members or any stakeholder, even if they don't have a Bitrise account."
 sidebar_position: 3
 slug: /bitrise-ci/deploying/bitrise-ota-app-deployment
 ---
@@ -11,29 +11,30 @@ import GlossTerm from '@site/src/components/GlossTerm';
 
 Bitrise has an integrated deployment system you can use to distribute your apps and other build artifacts.
 
-You can distribute your apps over the air for your app’s team members or any stakeholder, even if they don't have a Bitrise account. You can also use it to archive your app and other build artifact files which will be available on the Bitrise <GlossTerm baseform="project">project</GlossTerm>’s **Builds** page for viewing and downloading.
+You can distribute your apps over the air for your project’s team members or any stakeholder, even if they don't have a Bitrise account. You can also use it to archive your app and other build artifact files which will be available on the Bitrise <GlossTerm baseform="project">project</GlossTerm>’s **Builds** page for viewing and downloading.
 
 Here is a short recap on the different build <GlossTerm baseform="step">Steps</GlossTerm> per platform.
 
 | Platform | Build Step | Deploy Step to Bitrise |
 | --- | --- | --- |
-| iOS | [**Xcode Archive & Export for iOS**](https://github.com/bitrise-steplib/steps-xcode-archive) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
-| Android | [**Gradle Runner**](https://github.com/bitrise-io/steps-gradle-runner) or [**Android Build**](https://github.com/bitrise-steplib/bitrise-step-android-build) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
-| React Native | [**Android Build**](https://github.com/bitrise-steplib/bitrise-step-android-build) and/or [**Xcode Archive & Export for iOS**](https://github.com/bitrise-steplib/steps-xcode-archive) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
-| Ionic | [**Ionic Archive**](https://github.com/bitrise-steplib/steps-ionic-archive) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
-| Cordova | [**Cordova Archive**](https://github.com/bitrise-steplib/steps-cordova-archive) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
-| MacOS | [**Xcode Archive for Mac**](https://github.com/bitrise-steplib/steps-xcode-archive-mac) and/or [**Export macOS Xcode Archive**](https://github.com/bitrise-steplib/steps-export-xcarchive-mac) | **Deploy to Bitrise.io - Apps, Logs, Artifacts** |
+| iOS | [**Xcode Archive & Export for iOS**](https://github.com/bitrise-steplib/steps-xcode-archive) | **Deploy to Bitrise.io** |
+| Android | [**Gradle Runner**](https://github.com/bitrise-io/steps-gradle-runner) or [**Android Build**](https://github.com/bitrise-steplib/bitrise-step-android-build) | **Deploy to Bitrise.io** |
+| React Native | [**Android Build**](https://github.com/bitrise-steplib/bitrise-step-android-build) and/or [**Xcode Archive & Export for iOS**](https://github.com/bitrise-steplib/steps-xcode-archive) | **Deploy to Bitrise.io** |
+| Ionic | [**Ionic Archive**](https://github.com/bitrise-steplib/steps-ionic-archive) | **Deploy to Bitrise.io** |
+| Cordova | [**Cordova Archive**](https://github.com/bitrise-steplib/steps-cordova-archive) | **Deploy to Bitrise.io** |
+| MacOS | [**Xcode Archive for Mac**](https://github.com/bitrise-steplib/steps-xcode-archive-mac) and/or [**Export macOS Xcode Archive**](https://github.com/bitrise-steplib/steps-export-xcarchive-mac) | **Deploy to Bitrise.io** |
 
 
 ## Deploying with the Deploy to Bitrise.io Step
 
 The **Deploy to Bitrise.io** Step can perform several different functions:
 
-- It allows you to create and distribute a public install page for your app and notify users about new builds of the app.
 - It uploads app binaries and other build artifacts to the **Artifacts** tab of the build's page.
+- It creates a private install page for your app and notifies your team members about new builds of the app.
+- Optionally, it can create a public install page that anyone with the link can use to install the app.
 - It can send test results and logs to [test reports](/bitrise-ci/testing/test-reports/overview).
 
-In this guide, we'll talk about how to use the Step to deploy app binaries (IPA/APK/AAB files) and distribute the link to the public install page.
+In this guide, we'll talk about how to use the Step to deploy app binaries (IPA/APK/AAB files) and distribute the link to the install page.
 
 ![Bitrise_OTA_app_Deployment.png](/img/_paligo/uuid-23eca453-8f3c-1bbf-e189-eae6a638e144.png)
 
@@ -52,34 +53,65 @@ If you wish to compress all files found in the deploy directory into a single .z
 
 :::
 
+### The private install page
+
+For installable artifacts (IPA, APK, and AAB files), the Step creates a private install page: the [artifact's details page](/bitrise-ci/run-and-analyze-builds/managing-build-files/build-artifacts-online#artifact-details) on Bitrise. Only the members of your project's Bitrise team can open it, after logging in to Bitrise.
+
+The private install page is the recommended way to share builds with your testers:
+
+1. Add your testers to the project's Bitrise team, for example, with the **Testers** role: [Roles and permissions for Bitrise CI](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci).
+1. Set the **Notify: User Roles** input of the Step to the roles you want to notify. For example: `testers`.
+
+The Step exports the URL of the private install page in the `BITRISE_ARTIFACT_DETAILS_PAGE_URL` and `BITRISE_ARTIFACT_DETAILS_PAGE_URL_MAP` Env Vars. You can use them to share the page in other ways, for example, in a Slack message.
+
+What your team members can do on the private install page depends on the artifact:
+
+| Artifact | Private install page |
+| --- | --- |
+| Ad Hoc and Development IPA | Install the app on registered test devices. |
+| Enterprise IPA | Install the app on any device. |
+| App Store IPA | View the details and download the file. |
+| APK | View the details and download the file. |
+| AAB | View the details and download the file. |
+
 ### The public install page
 
-The **Enable public page for the App?** input determines whether the app can be installed by accessing a publicly available web page. Anyone who has the link to the page can install the app on their device.
+If you need to share builds with people who can't be added to your project's Bitrise team, you can enable a public install page with the **Enable public app install page** input. By default, the input value is set to **false**.
+
+:::warning[Anyone with the link can install the app]
+
+The public install page has a long and random URL, but it doesn't require logging in: anyone who has the link can install the app on their device. Use the private install page whenever possible.
+
+:::
+
+The public install page is available for APK files and for Ad Hoc, Development, and Enterprise IPA files. IPA files exported for App Store distribution never get a public install page.
 
 :::note[Registering test devices]
 
-For Android apps, you don’t have to register your test devices to be able to install the app on them, as Android apps don’t have per-device install restrictions. However, you’ll have to enable the **Unknown Sources** option in Android to be able to install the APK/AAB from outside of the Google Play Store.
+For Android apps, you don’t have to register your test devices to be able to install the app on them, as Android apps don’t have per-device install restrictions. However, you’ll have to enable the **Unknown Sources** option in Android to be able to install the APK/AAB from outside of Google Play.
 
 For iOS apps, [the test devices must be registered and provisioned](/bitrise-ci/deploying/ios-deployment/installing-an-ipa-file-from-the-public-install-page), otherwise, you can't install the app from the public install page on them.
 
 :::
 
-The page includes all the important details of the build, such as filename, size, version code, minimum SDK version, and build number. If the public install page is enabled, users defined in the **Notify: Emails** and **Notify: User Roles** inputs rec3eive the link to the page.
+The page includes all the important details of the build, such as filename, size, version code, minimum SDK version, and build number. If the public install page is enabled:
 
-By default, the input value is set to **true**. If you disable the option, only the members of your app's Bitrise team will be able to install the app on their devices. They can find the installable binary on the **Artifacts** tab on the build page.
+- The users defined in the **Notify: Emails** and **Notify: User Roles** inputs receive the link to the public install page.
+- The Step exports the URL of the public install page in the `BITRISE_PUBLIC_INSTALL_PAGE_URL` and `BITRISE_PUBLIC_INSTALL_PAGE_URL_MAP` Env Vars.
 
 ### Notifying users
 
-The **Deploy to Bitrise.io Step** can send email notifications to specified users. The notification can include the build URL and the public install page link. The Step can notify users in two ways:
+The **Deploy to Bitrise.io Step** can send email notifications to specified users. The notification includes the link to the private install page or, if it's enabled, to the public install page. The Step can notify users in three ways:
 
-- The **Notify: User Groups** input allows you to notify the users on the app's Bitrise team. If the **Enable public page for the App?** input is set to **true**, the notification includes the link to the public install page. If it's set to **false**, the specified user groups will receive the build URL instead.
+- The **Notify: User Roles** input allows you to notify the users on the project's Bitrise team. If the **Enable public app install page** input is set to **false**, the notification includes the link to the private install page. If it's set to **true**, the notification includes the link to the public install page.
 
-  The default value is **everyone**: this means everyone on the app's Bitrise team gets a notification. You can choose any other role: in that case, only users with that particular role will get a notification.
-- The **Notify: Email** input allows you to notify anyone via email. This includes people who don't have a Bitrise account. This way, you can send the public install page to anyone, inviting them to install the app.
+  The default value is **everyone**: this means everyone on the project's Bitrise team gets a notification. You can choose any other role: in that case, only users with that particular role will get a notification. Set it to **none** to not notify anyone. For the available roles, see [Roles and permissions for Bitrise CI](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci).
+- The **Notify: User Roles regardless of project watching preferences** input works like **Notify: User Roles**, but it also notifies the users with the specified roles who chose not to watch the project. Separate multiple roles with commas. It's empty by default: no one is notified through it. Set it to **none** to not notify anyone. For the available roles, see [Roles and permissions for Bitrise CI](/bitrise-platform/projects/roles-and-permissions-for-bitrise-ci).
+- The **Notify: Emails** input allows you to notify anyone via email. This includes people who don't have a Bitrise account. This way, you can send the public install page to anyone, inviting them to install the app.
 
   :::important[Public install page required]
 
-  If the **Enable public page for the App?** input is set to **false**, the **Notify: Email** input is ignored!
+  If the **Enable public app install page** input is set to **false**, the **Notify: Emails** input is ignored and no email is sent to these addresses! Instead of enabling the public install page, consider adding these people to your project's Bitrise team and notifying them with the **Notify: User Roles** input.
 
   :::
 

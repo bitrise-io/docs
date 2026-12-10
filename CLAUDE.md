@@ -1,11 +1,11 @@
 # Bitrise documentation — contributor guide
 
-This repo is the source of [docs.bitrise.io](https://docs.bitrise.io). It's a Docusaurus 3 site sourced from Markdown / MDX in `docs/` plus reusable fragments in `src/partials/`. Anyone editing here — human or AI — must keep the build green and **all 444 live URLs intact**. The rules below let you do that deterministically.
+This repo is the source of [docs.bitrise.io](https://docs.bitrise.io). It's a Docusaurus 3 site sourced from Markdown / MDX in `docs/` plus reusable fragments in `src/partials/`. Anyone editing here — human or AI — must keep the build green and **all live URLs intact**. The rules below let you do that deterministically.
 
 If a question isn't answered here, the canonical sources are:
 - [Bitrise Style Guide on Confluence](https://bitrise.atlassian.net/wiki/spaces/CX/pages/35029184/Style+Guide) — voice, tone, terminology, formatting (longer-form)
-- `migration/glossary.json` — every Bitrise-specific term we recognize
-- `migration/partials_index.json` — every reusable content chunk
+- `migration/glossary.json` — the terms that get a `<GlossTerm>` tooltip, with their definitions
+- `src/partials/` — every reusable content chunk (`migration/partials_index.json` maps component names to these files for the build)
 
 ## Run locally
 
@@ -26,7 +26,7 @@ See [README.md](./README.md#run-the-docs-locally) — it has the full step-by-st
 | `src/components/GlossTerm/` | Tooltip glossary component. | Almost never. |
 | `migration/` | Paligo→Markdown converter + supporting JSON (URL map, partial index, glossary, nav labels). | Re-running the full migration only. |
 | `docusaurus.config.ts` | Site config + `markdown.preprocessor` (escapes JSX-looking text, expands list-context partials). | Changing site-wide config, navbar, footer, integrations. |
-| `redirects.json` | Cloudflare redirect rules. The 444 live URLs are the source of truth. | Anytime a page slug changes. |
+| `redirects.json` | Cloudflare redirect rules. Live URLs are the source of truth. | Anytime a page slug changes. |
 | `src/css/custom.css` | Brand colors and Docusaurus IFM overrides. | Visual changes. |
 
 ---
@@ -51,7 +51,7 @@ We talk to people, not at them. **American English.** Three properties:
 | Bitrise is a platform with many different capabilities. We have a lot of features that are very simple to use for your Continuous Integration needs. | Bitrise is a CI/CD service that is easy to use, with a wide range of features. |
 | The setting enables user-created tests with valid targets only. | Set it to run your tests but make sure they have valid targets. |
 | The bitrise.yml will determine the configuration of your build. | The `bitrise.yml` determines the configuration of your build. |
-| An Organization is set up from the Account settings page of a user's account. | Set up a new Organization from the **Account settings** page of your account. |
+| A workspace is set up from the Account settings page of a user's account. | Set up a new workspace from the **Account settings** page of your account. |
 
 ### Grammar
 
@@ -65,11 +65,15 @@ We talk to people, not at them. **American English.** Three properties:
 - **Sentence case for all titles, headings, and UI labels.** Not title case.
   - ✓ `Registering a test device`
   - ✗ `Registering a Test Device`
-- **Capitalize Bitrise-specific proper nouns:**
-  `Bitrise`, `Step`, `Workflow`, `Workflow Editor`, `Environment Variable` (`Env Var`), `Organization` (`Org`), `Org Elite`, `Org Standard`, `Dashboard`, `Identity Provider` (`IdP`).
+- **Capitalize Bitrise features and products:**
+  `Bitrise`, `Step`, `Step bundle`, `Workflow`, `Workflow Editor`, `Pipeline`, `Secret`, `Environment Variable` (`Env Var`), `Identity Provider` (`IdP`), `Bitrise CI`, `Build Hub`, `Build Cache`, `Release Management`, `Insights`, `Remote Dev Environment` (`RDE`).
+- **Lowercase the same word when it's generic, belongs to another product, or is code:** `a CI/CD pipeline`, `a client secret`, `a GitHub Actions workflow`, `pipelines:` in YAML.
 - **Lowercase** general-purpose nouns even though they describe Bitrise features:
-  `app`, `project`, `build`, `repository`, `stack`, `certificate`, `provisioning profile`, `pull request`, `virtual machine` (`VM` is OK uppercase), `log in`, `sign up`.
-- **Match UI capitalization** when you reference a UI element verbatim — `**APPS & ARTIFACTS**` if that's how the screen reads.
+  `workspace`, `project`, `app`, `build`, `dashboard`, `trigger`, `stage`, `stack`, `repository`, `certificate`, `provisioning profile`, `pull request`, `virtual machine` (`VM` is OK uppercase), `log in`, `sign in`, `sign up`.
+- **Plans:** avoid naming a plan when you can, because plans change. Point to the [pricing page](https://bitrise.io/pricing) instead: `See the pricing page for plans.` If you have to name one, capitalize the name but not the word `plan`: `the Enterprise plan`.
+- **Other companies' products:** use the name the company itself uses, and the same name everywhere on the page: `GitHub Copilot`, not `Copilot`; `Kiro`, not `AWS Kiro`.
+- **Role names** are capitalized: `Admin`, `Developer`, `Platform Engineer`, `Tester/QA`. `workspace owner` is lowercase.
+- **Match UI capitalization** when you reference a UI element. One exception: a label the UI shows in all caps is written in sentence case: `**Apps & artifacts**`, not `**APPS & ARTIFACTS**`.
 
 ### Numbers
 
@@ -82,7 +86,7 @@ We talk to people, not at them. **American English.** Three properties:
 - Use **2–7 items**. Never a list with one item.
 - **Ordered** for procedures (numbered steps).
 - **Unordered** for grouped options or requirements.
-- **Never nest lists.**
+- **One level of bullets under a numbered step is fine**, for the fields or options of that step. Nothing deeper, and no numbered list inside a numbered list.
 - Capitalize the first word of each item.
 - End each item with a period **only if any item is a full sentence** (or completes one with the introduction). Otherwise no period.
 - Introduce lists with a sentence or fragment ending in a colon.
@@ -100,16 +104,52 @@ We talk to people, not at them. **American English.** Three properties:
 - **Question marks** sparingly — we answer questions, we don't ask them.
 - **No quotation marks** for emphasis. Say it directly.
 
-### UI elements
+### Describing the UI
 
-- **Bold** for permanent UI labels: `Click **Save changes**.`, `Open the **Workflows** tab.`
+Aligned where possible with the product's UX writing patterns.
+
+**Labels**
+
+- **Bold** for UI labels, with the exact text of the UI: `Click **Save changes**.`, `Open the **Workflows** tab.` Keep the UI's capitalization too, except for all-caps labels (see Capitalization).
+- Another product's labels keep that product's capitalization: `**Runner groups**` on GitHub.
+- A Step's name keeps its own capitalization: `the **Git Clone Repository** Step`.
+- An icon with no text label: its name in bold lowercase, then the word `icon`: `Click the **eye** icon.`
 - **Backticks** for user-renameable identifiers: workflow names (`` `release-build` ``), branch names (`` `main` ``), Step IDs.
+
+**Where something is**
+
+- Say where before what: name the product, page, or tab first, then the action. `On the **Internal testing** tab, click **+ New group**.`
+- Join the labels of a menu path with `>`, with a space on both sides. The labels are bold, the `>` isn't: `Go to **Insights** > **Tests** > **Flaky tests** > **Test cases**.`
+- Use `Go to` for moving to a page or tab. Not `Navigate to`.
+
+**Actions**
+
+| For | Verb | Example |
+|---|---|---|
+| Buttons, links | Click | `Click **Save changes**.` |
+| Buttons on a touchscreen | Tap | `Tap **Register device**.` |
+| Items in a menu, list, or dropdown; checkboxes | Select | `Select **Account settings**.` |
+| Typing into a field | Enter | `Enter a group name.` |
+| Clipboard content | Paste | `Paste the entry below.` |
+| Apps, files, panels | Open | `Open the Workflow Editor.` |
+| Commands | Run | `Run this command in your terminal:` |
+| Toggles | Turn on, Turn off | `Turn on the **Remote access** toggle.` |
+
+- Don't write `click on` or `hit`.
+- Keep to one screen or one task per step. Join the actions inside a step with `, then`: `Paste the entry below, then save the file.`
+- Put a condition before the action: `If it's an empty bundle, click **Add Step or Step bundle**.`
+
+**Steps**
+
+- End every step that is a full sentence with a period.
+- A step that introduces a code block ends with a colon.
+- Put prerequisites before step 1, not inside a step. Introduce them with `Before you start`.
 
 ---
 
 ## Terminology cheat sheet
 
-`migration/glossary.json` is the canonical list. Most-used entries:
+The full term list is the [Terminology/Glossary page on Confluence](https://bitrise.atlassian.net/wiki/spaces/CX/pages/39223623/Terminology+Glossary). `migration/glossary.json` holds the tooltip definitions. Most-used entries:
 
 | Term | Use | Don't use |
 |---|---|---|
@@ -119,19 +159,28 @@ We talk to people, not at them. **American English.** Three properties:
 | Workflow (capital W) | A sequence of Steps. | workflow (except in code) |
 | Workflow Editor | The UI for editing Workflows. | workflow editor |
 | Environment Variable / `Env Var` | Capitalized. Use abbreviation in titles. | environment variable |
-| Organization / Org | Capitalized. Use `Org` in titles. | organization |
+| workspace | Lowercase. Where a team manages its projects and members on Bitrise. | Workspace (mid-sentence), Organization, Org. `organization` is only for another product's term, such as a GitHub organization. |
+| Pipeline (capital P) | The Bitrise feature: Workflows organized with dependencies. | pipeline for the Bitrise feature. Lowercase is right for a generic CI/CD pipeline and in code. |
+| Secret (capital S) | The Bitrise feature: an encrypted Environment Variable. | secret for the Bitrise feature. Lowercase is right for a client secret, a webhook secret, and in code. |
+| configuration YAML | Lowercase in running text, when you mean the file. Capital `C` only when you quote the UI label: `**Configuration YAML**`. | Configuration YAML (mid-sentence, for the file) |
+| dashboard | Lowercase in running text. Capitalized and bold when it's the UI label: `**Dashboard**`. | Dashboard (mid-sentence, when it isn't the UI label) |
 | project | Lowercase. The Bitrise unit that holds a repository connection, Workflows, and Secrets. Older UI, the API (`app-slug`), and some legacy pages still call it an "app". | Project (capitalized), app (in prose) |
 | app | Lowercase. Only the user's own mobile or web app that Bitrise builds, or API names such as `app-slug`. | application, project (as a synonym for the user's own app) |
 | build | Lowercase. The output of a Workflow run. | Build |
 | pull request | Lowercase. Spelled out. | PR, pull-request |
-| repository | Lowercase. Spelled out in DevCenter. | repo |
+| repository | Lowercase. Spelled out. | repo |
 | URL | Always uppercase. | url, Url |
 | CI/CD | The shorter form. Use `continuous integration and delivery` only on landing pages. | CI / CD with spaces |
-| log in (verb) | Two words for the action. | sign in, login |
+| log in / sign in | Use the verb the screen you're describing uses. The Bitrise website says **Log in**, so write `log in` there. Where a screen or prompt says **Sign in** (the CLI, the MCP setup), write `sign in`. With no screen in view, use `log in`. Two words for the verb. | `login` as a verb; two different verbs for the same screen on one page |
 | sign up (verb) | Two words for the action. | signup, register |
 | stack | Lowercase generic. Capitalize when quoting a specific stack name (`Android & Docker, on Ubuntu 16.04 - LTS Stack`). | Stack |
-| guide / article | Synonyms for a DevCenter document. | post (that's blog content) |
+| Bitrise Docs | The name of the docs site, both words capitalized. `docs.bitrise.io` is its address. | DevCenter, Bitrise docs, the Docs |
+| guide / article | Synonyms for a page on Bitrise Docs. | post (that's blog content) |
 | deploy key | Two words. GitHub's term — keep it. | deployment key |
+| SSH key pair | `key pair` is two words. | SSH keypair |
+| self-managed GitLab instance | A GitLab server the customer runs. `GitLab Self-Managed` is GitLab's name for the offering. A UI label that says **Self-hosted GitLab** is copied as it is. | self-hosted GitLab (in running text) |
+| ad-hoc | Lowercase, with a hyphen: `ad-hoc distribution`. | Ad-hoc, Ad Hoc (mid-sentence) |
+| Google Play | The store's name, without "Store". `Google Play Console` keeps its full name. | Google Play Store, Google Play store |
 | AI agent | A third-party AI tool that acts for the user, such as Claude Code or Cursor. Say `MCP client` for the app a reader adds an MCP server to, and `AI agent (MCP)` in tab and list labels next to UI / CLI / API. | AI assistant (that's the Workflow Editor's AI configuration assistant) |
 
 If you introduce a new Bitrise-specific term, add it to `migration/glossary.json` so `<GlossTerm>` works. The format is one entry per term:
@@ -246,19 +295,18 @@ This guide is about creating a Workflow in the Workflow Editor.
 :::
 ```
 
-Available types: `note`, `tip`, `info`, `warning`, `important`, `caution`. Title in square brackets is optional.
+Use four types: `note`, `tip`, `important`, `warning`. Title in square brackets is optional.
 
-When to use which (per Style Guide):
 - `note` — heads-up ("Please note that…").
+- `tip` — best-practice suggestion.
 - `important` — non-skippable info on prerequisites or constraints.
 - `warning` — something that can break or can't be undone.
-- `info` — extra context, tips & tricks.
-- `tip` — best-practice suggestion.
-- `caution` — sharper than `note`, less than `warning`.
+
+Don't use `caution` on new pages: Docusaurus 3 deprecated it in favor of `warning`. Don't use `info` either: `important` already renders as the info box, so one name is enough.
 
 ### Tabs
 
-Use for parallel instructions (e.g. Workflow Editor vs Configuration YAML):
+Use for parallel instructions (e.g. Workflow Editor vs configuration YAML):
 
 ```mdx
 <Tabs>
@@ -317,7 +365,7 @@ Anything reused across pages: a setup-prerequisites paragraph, a "how to open th
 
 ### Use an existing partial
 
-1. Find the right one in `migration/partials_index.json` (key = component name, value = file slug).
+1. Find the right one in `src/partials/`. The file name is the slug.
 2. In your page (`.mdx`), add the import at the top:
    ```mdx
    import Partial_OpeningTheWorkflowEditor from '@site/src/partials/opening-the-workflow-editor.mdx';
@@ -331,7 +379,7 @@ Anything reused across pages: a setup-prerequisites paragraph, a "how to open th
 1. Create `src/partials/<readable-slug>.mdx` with the standard import header (`Tabs`, `TabItem`, `GlossTerm`) and your content.
 2. The slug is kebab-case derived from the topic title (`opening-the-workflow-editor`, not `opening_the_workflow_editor` or `OpeningTheWorkflowEditor`).
 3. The component name is `Partial_` + PascalCased title (`Partial_OpeningTheWorkflowEditor`).
-4. Update `migration/partials_index.json` to register the mapping (component → slug).
+4. Update `migration/partials_index.json` to register the mapping (component → slug). The build reads it to expand a partial used in list context.
 5. Reference it from any page that needs it (see above).
 
 ### Don't
@@ -395,7 +443,7 @@ MDX reads `{...}` as a JSX expression. Hyphens make it invalid (kebab-case isn't
 
 ### Don't change a slug without a redirect
 
-If you rename a page or change its `slug`, add a rule in `redirects.json` so the old URL still resolves. Cloudflare serves the redirects; the 444 live URLs are part of our SEO contract. If the page is listed in `static/llms.txt` (the hand-curated AI-agent index), update its link there too — the weekly `check-llms-txt.yml` job fails on dead llms.txt links.
+If you rename a page or change its `slug`, add a rule in `redirects.json` so the old URL still resolves. Cloudflare serves the redirects; live URLs are part of our SEO contract. If the page is listed in `static/llms.txt` (the hand-curated AI-agent index), update its link there too — the weekly `check-llms-txt.yml` job fails on dead llms.txt links.
 
 ### Don't add an `index.mdx` to a topichead category
 
@@ -530,3 +578,14 @@ Whenever you edit or create a page (`.mdx` under `docs/`), check its frontmatter
 CI enforces this: `node scripts/check-descriptions-source.js` fails when a page under `docs/` has no `description`, except the generated `api-reference/` pages. Run it locally before a PR. Write the description fresh rather than pasting the page's first paragraph: `docusaurus-plugin-llms` removes a body paragraph that exactly matches it from the `.md` mirror. When you add one to an English page, add the Japanese translation to the matching page under `i18n/ja/docusaurus-plugin-content-docs/current/` in the same PR.
 
 The plugin writes the description as a `>` line under the title of every `.md` mirror. `npm run build` removes it again with `scripts/strip-mirror-descriptions.js`, which relies on every page having a frontmatter description and only removes a quote whose text equals one.
+
+## Before you open a pull request
+
+- **Preview.** When CI passes, a preview URL is commented on the pull request. Open it and confirm your change renders correctly.
+- **Links.** Run the link checker on the files you touched (see above).
+- **Redirects.** If you moved, renamed, or deleted a page, add a rule to `redirects.json`.
+- **Partials.** Reuse a partial instead of pasting shared content.
+- **Description.** Every page you touched has a `description` (see above).
+- **Changelog.** A change that gives readers new information gets a changelog entry: a new page or a changed procedure. Formatting, link fixes, and renames don't. Run `/update-changelog`: it edits `src/partials/changelog-content.mdx`, and the hub changelog pages update from it.
+- **Ready for review.** A draft pull request can't be merged, and code owners aren't asked to review it. Mark it **Ready for review** when the change is done.
+- **Reviewer.** Post the pull request in #team-tech-writers. Docs owners are added as code owners automatically, but the post is what gets a reviewer on it.

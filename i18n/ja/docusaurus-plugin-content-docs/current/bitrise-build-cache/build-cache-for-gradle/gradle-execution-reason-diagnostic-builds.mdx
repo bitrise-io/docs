@@ -74,28 +74,28 @@ Gradleの診断ビルドを設定して実行するには、次の手順を行�
 1. 初回のビルドを実行して、必要なディレクトリをキーベースのキャッシュに保存します。
 1. 診断ビルドを実行して、Gradleの実行理由を確認します。
 
-### 診断ビルド用のCI設定の作成 {#creating-the-ci-configuration-for-a-diagnostic-build}
+### 診断ビルド用の CI 設定の作成 {#creating-the-ci-configuration-for-a-diagnostic-build}
 
-Gradleの診断ビルド用にCIの設定を作成するには、Bitrise<GlossTerm baseform="workflow">Workflow</GlossTerm>に、ビルド出力を保存および復元するための新しい<GlossTerm baseform="step">Steps</GlossTerm>を2つ追加する必要があります。これらには、Bitrise Build Cache CLIを使用します。
+診断ビルド用の CI 設定を作成するには、ビルド出力を保存および復元するために、Gradle Bitrise <GlossTerm baseform="workflow">Workflow</GlossTerm> に新しい <GlossTerm baseform="step">Steps</GlossTerm> を 2 つ追加する必要があります。これには Bitrise Build Cache CLI を使用します。
 
-:::note[キーベースのキャッシュStepsは使用しないでください]
+:::note[キーベースキャッシュの Steps は使用しないでください]
 
-診断ビルドではキーベースのキャッシュを使用しますが、この目的では、専用のキーベースのキャッシュStepsは使用しないでください。このガイドの説明に従って、<strong>Script</strong> Stepsを設定してください。
+診断ビルドではキーベースキャッシュを使用しますが、この用途では、専用のキーベースキャッシュ Steps を使用しないでください。このガイドの説明どおりに、<strong>Script</strong> Steps を設定してください。
 
 :::
 
 <Tabs>
 <TabItem value="workflow-editor" label="Workflow Editor" default>
 
-1. 診断ビルド用にCreate a new Workflow。
+1. 診断ビルド用に新しい Workflow を作成します。
 
-   `bitrise.yml`ファイルを[リポジトリ内](/bitrise-ci/configure-builds/configuration-yaml/storing-an-apps-configuration-yaml#storing-the-bitriseyml-file-in-your-repository)に保存している場合は、新しいブランチも作成し、そのブランチから診断ビルドを実行することをおすすめします。
-1. Workflowに <strong>Build Cache for Gradle</strong> Stepを追加します。
-1. Gradleタスクを実行するStepの後（例: <strong>Android Build</strong>）に、<strong>Script</strong> Stepを追加します。
+   `bitrise.yml` ファイルを[リポジトリ内](/bitrise-ci/configure-builds/configuration-yaml/storing-an-apps-configuration-yaml#storing-the-bitriseyml-file-in-your-repository)に保存している場合は、新しいブランチも作成し、そのブランチから診断ビルドを実行することをお勧めします。
+1. Workflow に <strong>Build Cache for Gradle</strong> Step を追加します。
+1. Gradle タスクを実行する Step（例：<strong>Android Build</strong>）の後に、<strong>Script</strong> Step を追加します。
 
    :::important[環境]
 
-   高速化したいGradleコマンドと同じ環境でスクリプトを実行してください。たとえば、ビルド全体で複数のDockerコンテナーを使用している場合は、Bitrise Build Cache CLIが、Gradleコマンドと同じDockerコンテナーで実行されるようにしてください。
+   高速化したい Gradle コマンドと同じ環境でスクリプトを実行してください。たとえば、ビルド全体で複数の Docker コンテナーを使用する場合は、Bitrise Build Cache CLI が、Gradle コマンドと同じ Docker コンテナー内で実行されるようにしてください。
 
    :::
 1. <strong>Script content</strong> 入力に、次の内容を追加します。
@@ -104,28 +104,28 @@ Gradleの診断ビルド用にCIの設定を作成するには、Bitrise<GlossTe
    /tmp/bin/bitrise-build-cache save-gradle-output-data
    ```
 
-   これにより、Gradleのメタデータディレクトリとビルド出力が、<GlossTerm baseform="workspace">Workspace</GlossTerm>、アプリ、Workflowごとに一意のcache keyでキーベースのキャッシュに保存されます。
-1. Gradleタスクを実行するStepの前に、もう1つ <strong>Script</strong> Stepを追加します。
+   これにより、Gradle のメタデータディレクトリとビルド出力が、<GlossTerm baseform="workspace">workspace</GlossTerm>、アプリ、Workflow ごとに一意の cache key でキーベースキャッシュに保存されます。
+1. Gradle タスクを実行する Step の前に、別の <strong>Script</strong> Step を追加します。
 1. <strong>Script content</strong> 入力に、次の内容を追加します。
 
    ```bash
    /tmp/bin/bitrise-build-cache restore-gradle-output-data
    ```
 
-   このStepはキャッシュにアクセスし、Gradleのビルドデータを復元します。
+   この Step はキャッシュにアクセスし、Gradle のビルドデータを復元します。
 
 </TabItem>
 <TabItem value="bitriseyml" label="Configuration YAML">
 
-1. 診断ビルド用にCreate a new Workflow。
+1. 診断ビルド用に新しい Workflow を作成します。
 
-   `bitrise.yml`ファイルを[リポジトリ内](/bitrise-ci/configure-builds/configuration-yaml/storing-an-apps-configuration-yaml#storing-the-bitriseyml-file-in-your-repository)に保存している場合は、新しいブランチも作成し、そのブランチから診断ビルドを実行することをおすすめします。
-1. Workflowに`activate-build-cache-for-gradle` Stepを追加します。
-1. Gradleタスクを実行するStepの後（例: `android-build`）に、`script` Stepを追加します。
+   `bitrise.yml` ファイルを[リポジトリ内](/bitrise-ci/configure-builds/configuration-yaml/storing-an-apps-configuration-yaml#storing-the-bitriseyml-file-in-your-repository)に保存している場合は、新しいブランチも作成し、そのブランチから診断ビルドを実行することをお勧めします。
+1. Workflow に `activate-build-cache-for-gradle` Step を追加します。
+1. Gradle タスクを実行する Step（例：`android-build`）の後に、`script` Step を追加します。
 
    :::important[環境]
 
-   高速化したいGradleコマンドと同じ環境でスクリプトを実行してください。たとえば、ビルド全体で複数のDockerコンテナーを使用している場合は、Bitrise Build Cache CLIが、Gradleコマンドと同じDockerコンテナーで実行されるようにしてください。
+   高速化したい Gradle コマンドと同じ環境でスクリプトを実行してください。たとえば、ビルド全体で複数の Docker コンテナーを使用する場合は、Bitrise Build Cache CLI が、Gradle コマンドと同じ Docker コンテナー内で実行されるようにしてください。
 
    :::
 1. `content` 入力に、次の内容を追加します。
@@ -137,9 +137,9 @@ Gradleの診断ビルド用にCIの設定を作成するには、Bitrise<GlossTe
          /tmp/bin/bitrise-build-cache save-gradle-output-data
    ```
 
-   これにより、Gradleのメタデータディレクトリとビルド出力が、Workspace、アプリ、Workflowごとに一意のcache keyでキーベースのキャッシュに保存されます。
-1. Gradleタスクを実行するStepの前に、もう1つ`script` Stepを追加します。
-1. `content` 入力に、次の内容を追加します。`/tmp/bin/bitrise-build-cache restore-gradle-output-data`
+   これにより、Gradle のメタデータディレクトリとビルド出力が、workspace、アプリ、Workflow ごとに一意の cache key でキーベースキャッシュに保存されます。
+1. Gradle タスクを実行する Step の前に、別の `script` Step を追加します。
+1. `content` 入力に、`/tmp/bin/bitrise-build-cache restore-gradle-output-data` を追加します。
 
    ```yaml
    - script:
@@ -148,7 +148,7 @@ Gradleの診断ビルド用にCIの設定を作成するには、Bitrise<GlossTe
          /tmp/bin/bitrise-build-cache restore-gradle-output-data
    ```
 
-   このStepはキャッシュにアクセスし、Gradleのビルドデータを復元します。
+   この Step はキャッシュにアクセスし、Gradle のビルドデータを復元します。
 
 </TabItem>
 </Tabs>

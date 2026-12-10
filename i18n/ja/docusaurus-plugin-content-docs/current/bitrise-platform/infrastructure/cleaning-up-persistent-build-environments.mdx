@@ -25,12 +25,12 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
 <TabItem value="macos" label="macOS" default>
 
 1. `agent-config.yml`ファイルを`~/.bitrise/`ディレクトリに追加します。
-1. クリーンアップ操作を行う正確なフォルダを設定したい場合は、`bitrise_dirs`プロパティを定義します。
+1. クリーンアップ操作を行うフォルダーを正確に指定する場合は、`bitrise_dirs`プロパティを定義します。
 
-   このプロパティはデフォルト設定を上書きします。たとえば、BITRISE_DEPLOY_DIR環境変数にデフォルトとは異なるパスを設定できます。
-1. `bitrise_dirs`の下に、ビルドの開始時または終了時に何らかの操作を行いたいディレクトリを`KEY: path`形式で定義します。
+   このプロパティはデフォルト設定を上書きします。例えば、BITRISE_DEPLOY_DIR環境変数にデフォルトとは別のパスを設定できます。
+1. `bitrise_dirs`の下に、ビルドの開始時または終了時に何らかの処理を行うディレクトリを`KEY: path`形式で定義します。
 
-   たとえば、ソースコードのチェックアウト、デプロイ可能なアーティファクト、デプロイ可能なテスト結果アーティファクトのそれぞれに個別のディレクトリを定義できます。
+   例えば、ソースコードのチェックアウト、デプロイ可能なアーティファクト、デプロイ可能なテスト結果アーティファクトごとに、別々のディレクトリを定義できます。
 
    ```yaml
    # Customize the common Bitrise directories
@@ -51,9 +51,9 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
      BITRISE_HTML_REPORT_DIR: /Users/ec2-user/bitrise/$BITRISE_APP_SLUG/$BITRISE_BUILD_SLUG/html_reports
    ```
 
-   :::caution[同一Workspaceの複数プロジェクト]
+   :::caution[同じWorkspaceの複数のプロジェクト]
 
-   同一のWorkspaceの複数のプロジェクトが同じエージェント上で実行される可能性があることを忘れないでください。プロジェクトとそのソースコードのチェックアウトを分離するために、ディレクトリ階層に必ず$BITRISE_APP_SLUGを含めるようにしてください。
+   同じworkspaceの複数のプロジェクトが同じエージェント上で実行される可能性があることに注意してください。プロジェクトとそのソースコードのチェックアウトを分離するため、ディレクトリ階層には必ず$BITRISE_APP_SLUGを含めてください。
 
    ```yaml
    # wrong:
@@ -63,19 +63,19 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
    ```
 
    :::
-1. `agent-config.yml`ファイルに`hooks`プロパティを追加します。このプロパティは、ビルドの開始時または終了時に実行するアクションを定義します。4つの異なるパラメータがあります。
+1. `agent-config.yml`ファイルに`hooks`プロパティを追加します。このプロパティは、ビルドの開始時または終了時に実行する処理を定義します。次の4つのパラメーターがあります。
 
-   - `cleanup_on_build_start`: 新しいビルドが開始されたときにクリーンアップされるディレクトリを定義します。
-   - `cleanup_on_build_end`: ビルドが終了するたびにクリーンアップされるディレクトリを定義します。ビルドが失敗した場合の実行は保証されません。
-   - `do_on_build_start`: 新しいビルドが開始されたときに実行されるカスタムスクリプトを定義します。
-   - `do_on_build_end`: ビルドが終了したときに実行されるカスタムスクリプトを定義します。ビルドが失敗した場合の実行は保証されません。
+   - `cleanup_on_build_start`：新しいビルドの開始時にクリーンアップするディレクトリを定義します。
+   - `cleanup_on_build_end`：ビルドが終了するたびにクリーンアップするディレクトリを定義します。ビルドが失敗した場合、実行は保証されません。
+   - `do_on_build_start`：新しいビルドの開始時に実行するカスタムスクリプトを定義します。
+   - `do_on_build_end`：ビルドの終了時に実行するカスタムスクリプトを定義します。ビルドが失敗した場合、実行は保証されません。
 
    :::important[ネストされたWorkflows]
 
-   Workflow内の[<strong>Script</strong>](https://github.com/bitrise-io/steps-script) <GlossTerm baseform="step">Step</GlossTerm>は、`bitrise local run nested_workflow`を実行し、ネストされたワークフローを<GlossTerm baseform="trigger">トリガー</GlossTerm>できます。このネストされたWorkflowは、親のWorkflowのすべての環境変数とパラメータを継承し、親のWorkflowはネストされたWorkflowの完了を待ちます。この方法でネストされたWorkflowが起動された場合、予期しない動作を避けるため、フックとディレクトリのクリーンアップはこのプロセス内では実行されません。
+   Workflow内の[<strong>Script</strong>](https://github.com/bitrise-io/steps-script)<GlossTerm baseform="step">Step</GlossTerm>は、`bitrise local run nested_workflow`を実行し、ネストされたワークフローを<GlossTerm baseform="trigger">トリガー</GlossTerm>できます。このネストされたWorkflowは、親Workflowのすべての環境変数とパラメーターを継承し、親WorkflowはネストされたWorkflowの完了を待機します。ネストされたWorkflowがこの方法で起動された場合、予期しない動作を避けるため、このプロセスではフックとディレクトリのクリーンアップは実行されません。
 
    :::
-1. エージェントモードをテストするには、ビルドを開始します。ログの先頭に次のメッセージが表示されるはずです。
+1. エージェントモードをテストするには、ビルドを開始します。ログの先頭に次のメッセージが表示されます。
 
    ```yaml
    Running in agent mode
@@ -86,12 +86,12 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
 <TabItem value="linux" label="Linux">
 
 1. `agent-config.yml`ファイルを`~/.bitrise/`ディレクトリに追加します。
-1. クリーンアップ操作を行う正確なフォルダを設定したい場合は、`bitrise_dirs`プロパティを定義します。
+1. クリーンアップ操作を行うフォルダーを正確に指定する場合は、`bitrise_dirs`プロパティを定義します。
 
-   このプロパティはデフォルト設定を上書きします。たとえば、BITRISE_DEPLOY_DIR環境変数にデフォルトとは異なるパスを設定できます。
-1. `bitrise_dirs`の下に、ビルドの開始時または終了時に何らかの操作を行いたいディレクトリを`KEY: path`形式で定義します。
+   このプロパティはデフォルト設定を上書きします。例えば、BITRISE_DEPLOY_DIR環境変数にデフォルトとは別のパスを設定できます。
+1. `bitrise_dirs`の下に、ビルドの開始時または終了時に何らかの処理を行うディレクトリを`KEY: path`形式で定義します。
 
-   たとえば、ソースコードのチェックアウト、デプロイ可能なアーティファクト、デプロイ可能なテスト結果アーティファクトのそれぞれに個別のディレクトリを定義できます。
+   例えば、ソースコードのチェックアウト、デプロイ可能なアーティファクト、デプロイ可能なテスト結果アーティファクトごとに、別々のディレクトリを定義できます。
 
    ```yaml
    # Customize the common Bitrise directories
@@ -112,9 +112,9 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
      BITRISE_HTML_REPORT_DIR: /opt/bitrise/$BITRISE_APP_SLUG/$BITRISE_BUILD_SLUG/html_reports
    ```
 
-   :::caution[同一Workspaceの複数プロジェクト]
+   :::caution[同じWorkspaceの複数のプロジェクト]
 
-   同一のWorkspaceの複数のプロジェクトが同じエージェント上で実行される可能性があることを忘れないでください。プロジェクトとそのソースコードのチェックアウトを分離するために、ディレクトリ階層に必ず$BITRISE_APP_SLUGを含めるようにしてください。
+   同じworkspaceの複数のプロジェクトが同じエージェント上で実行される可能性があることに注意してください。プロジェクトとそのソースコードのチェックアウトを分離するため、ディレクトリ階層には必ず$BITRISE_APP_SLUGを含めてください。
 
    ```yaml
    # wrong:
@@ -124,19 +124,19 @@ self-hosted infrastructureでは、1つのBitriseランナーが複数のビル�
    ```
 
    :::
-1. `agent-config.yml`ファイルに`hooks`プロパティを追加します。このプロパティは、ビルドの開始時または終了時に実行するアクションを定義します。4つの異なるパラメータがあります。
+1. `agent-config.yml`ファイルに`hooks`プロパティを追加します。このプロパティは、ビルドの開始時または終了時に実行する処理を定義します。次の4つのパラメーターがあります。
 
-   - `cleanup_on_build_start`: 新しいビルドが開始されたときにクリーンアップされるディレクトリを定義します。
-   - `cleanup_on_build_end`: ビルドが終了するたびにクリーンアップされるディレクトリを定義します。ビルドが失敗した場合の実行は保証されません。
-   - `do_on_build_start`: 新しいビルドが開始されたときに実行されるカスタムスクリプトを定義します。
-   - `do_on_build_end`: ビルドが終了したときに実行されるカスタムスクリプトを定義します。ビルドが失敗した場合の実行は保証されません。
+   - `cleanup_on_build_start`：新しいビルドの開始時にクリーンアップするディレクトリを定義します。
+   - `cleanup_on_build_end`：ビルドが終了するたびにクリーンアップするディレクトリを定義します。ビルドが失敗した場合、実行は保証されません。
+   - `do_on_build_start`：新しいビルドの開始時に実行するカスタムスクリプトを定義します。
+   - `do_on_build_end`：ビルドの終了時に実行するカスタムスクリプトを定義します。ビルドが失敗した場合、実行は保証されません。
 
    :::important[ネストされたWorkflows]
 
-   Workflow内の[<strong>Script</strong>](https://github.com/bitrise-io/steps-script) Stepは、`bitrise local run nested_workflow`を実行し、ネストされたワークフローをトリガーできます。このネストされたWorkflowは、親のWorkflowのすべての環境変数とパラメータを継承し、親のWorkflowはネストされたWorkflowの完了を待ちます。この方法でネストされたWorkflowが起動された場合、予期しない動作を避けるため、フックとディレクトリのクリーンアップはこのプロセス内では実行されません。
+   Workflow内の[<strong>Script</strong>](https://github.com/bitrise-io/steps-script)Stepは、`bitrise local run nested_workflow`を実行し、ネストされたワークフローをトリガーできます。このネストされたWorkflowは、親Workflowのすべての環境変数とパラメーターを継承し、親WorkflowはネストされたWorkflowの完了を待機します。ネストされたWorkflowがこの方法で起動された場合、予期しない動作を避けるため、このプロセスではフックとディレクトリのクリーンアップは実行されません。
 
    :::
-1. エージェントモードをテストするには、ビルドを開始します。ログの先頭に次のメッセージが表示されるはずです。
+1. エージェントモードをテストするには、ビルドを開始します。ログの先頭に次のメッセージが表示されます。
 
    ```yaml
    Running in agent mode

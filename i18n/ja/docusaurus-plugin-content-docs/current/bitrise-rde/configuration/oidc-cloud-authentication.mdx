@@ -6,9 +6,9 @@ slug: /bitrise-rde/configuration/oidc-cloud-authentication
 ---
 import GlossTerm from '@site/src/components/GlossTerm';
 
-<GlossTerm baseform="rde session">セッション</GlossTerm>は、所属するWorkspace、<GlossTerm baseform="rde template">テンプレート</GlossTerm>、オーナーを証明する OpenID Connect (OIDC) IDトークンをリクエストできます。クラウドプロバイダーはこのトークンを、有効期間の短い独自の認証情報と交換します。そのため、テンプレートにAWSアクセスキー、GCPサービスアカウントキーなどの長期有効なシークレットを持たせる必要はありません。
+<GlossTerm baseform="rde session">session</GlossTerm> は、どの workspace、<GlossTerm baseform="rde template">template</GlossTerm>、所有者に属しているかを証明する OpenID Connect（OIDC）の ID トークンをリクエストできます。クラウドプロバイダーはこのトークンを、有効期間の短い独自の認証情報と交換します。そのため、テンプレートに AWS アクセスキー、GCP サービスアカウントキー、その他の長期間有効なシークレットを持たせる必要はありません。
 
-Remote Dev Environment セッションは、CIビルドと同じBitrise IDプロバイダーを使用します。発行者は`https://token.builds.bitrise.io`で、トークンの有効期間は1時間です。ビルド用にOIDCをすでに設定している場合、クラウドプロバイダーはBitriseをすでに信頼しているため、セッション用の信頼ポリシーを追加するだけで済みます。BitriseでのOIDCの概要については、[OIDC認証の概要](/bitrise-platform/integrations/oidc-authentication/oidc-authentication-overview)を参照してください。
+Remote Dev Environment のセッションは、CI のビルドと同じ Bitrise ID プロバイダーを使用します。発行者は `https://token.builds.bitrise.io` で、トークンの有効期間は1時間です。ビルドですでに OIDC を設定している場合、クラウドプロバイダーは Bitrise を信頼済みのため、セッション用の信頼ポリシーを追加するだけで済みます。Bitrise での OIDC の概要については、[OIDC 認証の概要](/bitrise-platform/integrations/oidc-authentication/oidc-authentication-overview)を参照してください。
 
 ## RDE向けOIDCの概要 {#oidc-for-rde-overview}
 
@@ -29,28 +29,28 @@ Remote Dev Environment セッションは、CIビルドと同じBitrise IDプロ
 
 ## トークンに含まれる情報 {#information-in-the-token}
 
-クラウドプロバイダーは、クレームに基づいてトークンを信頼するかどうかを判断します。セッションのトークンには次の情報が含まれます。
+クラウドプロバイダーは、クレームに基づいてトークンを信頼するかどうかを判断します。セッションのトークンには、次のクレームが含まれます。
 
-| 名前 | 説明 |
+| Name | Description |
 | --- | --- |
-| `aud` | リクエストしたオーディエンス。例: `sts.amazonaws.com`。 |
-| `sub` | `rde:workspace:WORKSPACE_ID:template:TEMPLATE_ID:session-owner:OWNER_TYPE:OWNER_ID`形式のサブジェクト。 |
-| `iss`、`exp`、`iat`、`nbf`、`jti` | 標準のJWTクレーム: 発行者、有効期限、発行日時、有効開始日時、トークンID。 |
-| `workspace_id` | Workspaceスラッグ。 |
-| `session_id` | セッションID。 |
-| `template_id` | セッションの作成元となったテンプレートのID。 |
-| `session_owner_type` | Workspaceメンバーが所有するセッションの場合は`user`、Workspaceが所有するセッションの場合は`workspace`。 |
-| `session_owner_id` | セッションオーナーのuser slugまたはWorkspaceのスラッグ。 |
+| `aud` | リクエストしたオーディエンス。例：`sts.amazonaws.com`。 |
+| `sub` | サブジェクト。`rde:workspace:WORKSPACE_ID:template:TEMPLATE_ID:session-owner:OWNER_TYPE:OWNER_ID` 形式です。 |
+| `iss`, `exp`, `iat`, `nbf`, `jti` | 標準の JWT クレーム：発行者、有効期限、発行日時、有効開始日時、トークン ID。 |
+| `workspace_id` | workspace のスラッグ。 |
+| `session_id` | セッション ID。 |
+| `template_id` | セッションの作成元となったテンプレートの ID。 |
+| `session_owner_type` | workspace メンバーが所有するセッションでは `user`、workspace が所有するセッションでは `workspace`。 |
+| `session_owner_id` | セッション所有者の user slug または workspace のスラッグ。 |
 
 ### サブジェクトクレーム {#the-subject-claim}
 
 :::important[制限事項]
 
-AWSは、汎用IDプロバイダーの`aud`クレームと`sub`クレームのみを保持します。そのため、サブジェクトには、照合に使用する可能性のあるすべての値が固定の順序で含まれています。GCPでは、任意のクレームを属性にマッピングできます。
+AWS は、汎用 ID プロバイダーのクレームのうち `aud` と `sub` のみを保持します。そのため、サブジェクトには、照合に使いたいすべての値が決まった順序で含まれています。GCP では、任意のクレームを属性にマッピングできます。
 
 :::
 
-サブジェクト内のすべての識別子は不変です。Workspaceスラッグとuser slugは変更されず、テンプレートの名前を変更してもIDは変わりません。テンプレートIDは、[Bitrise RDE UI](/bitrise-rde/rde-options/bitrise-rde-ui)のテンプレートのページ、または[CLI](/bitrise-rde/rde-options/bitrise-rde-cli)の`rde template list`で確認できます。
+サブジェクト内のすべての識別子は不変です。workspace のスラッグと user slug は変わらず、テンプレートの名前を変更しても ID は維持されます。テンプレート ID は、[Bitrise RDE UI](/bitrise-rde/rde-options/bitrise-rde-ui)のテンプレートのページ、または[CLI](/bitrise-rde/rde-options/bitrise-rde-cli)の `rde template list` で確認できます。
 
 ユーザーがテンプレートから作成したセッションのサブジェクトの例：
 
@@ -58,17 +58,17 @@ AWSは、汎用IDプロバイダーの`aud`クレームと`sub`クレームの�
 rde:workspace:a1b2c3d4e5f67890:template:7f3c2a10-1111-4222-8333-444455556666:session-owner:user:5a0d688e73861d6d
 ```
 
-## AWSでの認証 {#authenticating-with-aws}
+## AWS で認証する {#authenticating-with-aws}
 
-セッションがAWSに対して認証できるようにするには、Workspaceのセッションを信頼する IAM ロールを作成し、AWS CLIとSDKが`rde-agent`を通じてロールの一時的な認証情報を取得できるようにテンプレートを設定します。セッションがAWSアクセスキーを保持することはありません。
+セッションが AWS に対して認証できるようにするには、workspace のセッションを信頼する IAM ロールを作成し、AWS CLI と SDK が `rde-agent` を通じてロールの一時的な認証情報を取得できるようにテンプレートを設定します。セッションが AWS アクセスキーを保持することはありません。
 
-### AWSの設定 {#setting-up-aws}
+### AWS を設定する {#setting-up-aws}
 
-AWSの設定は、CIビルドの場合と同じですが、信頼ポリシーがビルドではなくセッションに一致する点が異なります。
+AWS の設定は、CI のビルドの場合と同じですが、信頼ポリシーがビルドではなくセッションに一致する点が異なります。
 
-1. IAM で、プロバイダーURLに`https://token.builds.bitrise.io`、オーディエンスに`sts.amazonaws.com`を指定して、[BitriseをIDプロバイダーとして追加](/bitrise-platform/integrations/oidc-authentication/oidc-for-aws#adding-an-oidc-identity-provider-in-iam)します。ビルド用にすでに設定済みの場合は、この手順をスキップしてください。
-1. [カスタム信頼ポリシーを持つロールを作成](/bitrise-platform/integrations/oidc-authentication/oidc-for-aws#adding-a-custom-trust-policy)します。フェデレーテッドプリンシパルにはIDプロバイダーの ARN を、アクションには`sts:AssumeRoleWithWebIdentity`を使用し、開発者に必要な権限のみを選択します。
-1. 信頼ポリシーで、サブジェクトをワイルドカードで照合し、テンプレートから作成されたすべてのセッションがロールを引き受けられるようにします。次の条件は、1つのWorkspace内の1つのテンプレートから作成されたすべてのセッションを許可します。
+1. IAM で、[Bitrise を ID プロバイダーとして追加](/bitrise-platform/integrations/oidc-authentication/oidc-for-aws#adding-an-oidc-identity-provider-in-iam)します。プロバイダー URL には `https://token.builds.bitrise.io`、オーディエンスには `sts.amazonaws.com` を指定します。ビルドですでに設定済みの場合は、この手順をスキップしてください。
+1. [カスタム信頼ポリシーでロールを作成](/bitrise-platform/integrations/oidc-authentication/oidc-for-aws#adding-a-custom-trust-policy)します。ID プロバイダーの ARN をフェデレーテッドプリンシパルとして使用し、アクションには `sts:AssumeRoleWithWebIdentity` を指定し、開発者に必要な権限のみを選択します。
+1. 信頼ポリシーで、ワイルドカードを使ってサブジェクトを照合し、テンプレートから作成したすべてのセッションがロールを引き受けられるようにします。次の条件は、1つの workspace 内の1つのテンプレートから作成したすべてのセッションを許可します。
 
    ```json
    "Condition": {
@@ -82,14 +82,14 @@ AWSの設定は、CIビルドの場合と同じですが、信頼ポリシーが
    ```
 
    :::tip
-   ロールを特定の1人に限定するには、末尾の`*`を`session-owner:user:USER_SLUG`に置き換えます。Workspace内のすべてのテンプレートを許可するには、代わりにWorkspaceスラッグの後にワイルドカードを置きます。
+   ロールを1人に制限するには、末尾の `*` を `session-owner:user:USER_SLUG` に置き換えます。workspace 内のすべてのテンプレートを許可するには、代わりに workspace のスラッグの後にワイルドカードを置きます。
    :::
 
-1. ロールの ARN を控えておきます。テンプレートで必要になります。
+1. ロールの ARN を控えます。テンプレートで必要になります。
 
 :::tip[専用のロールを使用する]
 
-CIビルド用に作成した信頼ポリシーは、`app:`で始まるサブジェクトに一致するため、セッションには一致しません。デプロイ用のロールを再利用せず、開発者に必要な権限のみを持つ、開発環境専用のロールを別途作成してください。
+CI のビルド用に作成した信頼ポリシーは、`app:` で始まるサブジェクトに一致するため、セッションには一致しません。デプロイ用のロールを再利用せず、開発者に必要な権限のみを持つ、開発環境専用のロールを別に作成してください。
 
 :::
 
@@ -109,23 +109,23 @@ AWS CLIとSDKは、`credential_process`で指定したプログラムから認�
 
 ユーザーごとに別のロールを使うには、ARN用の <strong>On claim</strong> [入力](/bitrise-rde/configuration/lifecycle-hooks#variables-and-inputs)を追加し、<strong>On claim</strong> フックで、リテラルのARNの代わりにその入力を使って`aws configure set`コマンドを実行します。セッションを取得した人が入力に値を入力します。warm poolから取得する場合も同様です。既存のデフォルトプロファイルを維持するには、`aws configure set`に`--profile rde`を渡し、`AWS_PROFILE`でプロファイルを選択します。[コマンドリファレンス](#command-reference)に、認証情報の有効期間やSTSリージョンなどのその他のオプションを記載しています。
 
-## GCPでの認証 {#authenticating-with-gcp}
+## GCP で認証する {#authenticating-with-gcp}
 
-セッションがGCPに対して認証できるようにするには、Workspaceのセッションを信頼し、サービスアカウントを偽装できるようにするワークロードIDプールを設定します。そのうえで、gcloud と Google クライアントライブラリが`rde-agent`からIDトークンを取得し、自身で交換できるようにテンプレートを設定します。セッションがサービスアカウントキーを保持することはありません。
+セッションが GCP に対して認証できるようにするには、workspace のセッションを信頼し、サービスアカウントの権限借用を許可するワークロード ID プールを設定します。その後、gcloud と Google クライアントライブラリが `rde-agent` から ID トークンを取得し、自身で交換できるようにテンプレートを設定します。セッションがサービスアカウントキーを保持することはありません。
 
-### GCPの設定 {#setting-up-gcp}
+### GCP を設定する {#setting-up-gcp}
 
-GCPの設定は、CIビルドの場合と同じですが、プールがセッションを識別する方法が異なります。
+GCP の設定は、CI のビルドの場合と同じですが、プールがセッションを識別する方法が異なります。
 
-1. [ワークロードIDプールを作成](/bitrise-platform/integrations/oidc-authentication/oidc-for-gcp#creating-a-workload-identity-pool)し、発行者URLに`https://token.builds.bitrise.io`を指定して、Bitriseを OpenID Connect (OIDC) プロバイダーとして追加します。
-1. <strong>Configure provider attributes</strong>で、次の属性を追加します。
-   - `attribute.workspace_id`、値は`assertion.workspace_id`。
-   - 1つのテンプレートから作成されたセッションにアクセスを限定する場合は、`attribute.template_id`、値は`assertion.template_id`。Google ではマッピングされた属性でのみフィルタリングでき、フィルターは完全一致であるため、Workspaceを示すクレームを使用することで、1つの付与ですべてのセッションを対象にできます。
+1. [ワークロード ID プールを作成](/bitrise-platform/integrations/oidc-authentication/oidc-for-gcp#creating-a-workload-identity-pool)し、Bitrise を OpenID Connect（OIDC）プロバイダーとして追加します。発行者 URL には `https://token.builds.bitrise.io` を指定します。
+1. <strong>Configure provider attributes</strong> で、次の属性を追加します。
+   - `attribute.workspace_id`：値は `assertion.workspace_id`。 
+   - `attribute.template_id`：値は `assertion.template_id`。1つのテンプレートから作成したセッションにアクセスを限定する場合に追加します。Google ではマッピングした属性でのみフィルタリングでき、フィルタは完全一致です。そのため、workspace を示すクレームを使うと、1つの権限付与ですべてのセッションを対象にできます。
 1. 開発者に必要なロールを持つ[サービスアカウントを作成](/bitrise-platform/integrations/oidc-authentication/oidc-for-gcp#create-a-service-account)します。
-1. サービスアカウントの偽装を通じて、[プールにサービスアカウントへのアクセスを付与](/bitrise-platform/integrations/oidc-authentication/oidc-for-gcp#granting-access-to-the-workload-identity-pool)します。<strong>Selectプリンシパル</strong>で<strong>Only identities matching the filter</strong>を選択し、属性名に`workspace_id`、値にWorkspaceスラッグを設定します。`subject`フィルターも使用できますが、完全なサブジェクト文字列を指定する必要があり、1つのテンプレート上の1人のユーザーにのみ一致します。
-1. プロバイダーの<strong>Allowed audiences</strong>の値を控えておきます。テンプレートで必要になります。空のままにした場合、オーディエンスは、プロバイダーのリソース名に`https:`プレフィックスを付けたものになります。例： `https://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/bitrise-rde/providers/bitrise`。
+1. サービスアカウントの権限借用を通じて、[プールにサービスアカウントへのアクセスを付与](/bitrise-platform/integrations/oidc-authentication/oidc-for-gcp#granting-access-to-the-workload-identity-pool)します。<strong>Select principals</strong> で <strong>Only identities matching the filter</strong> を選択し、属性名に `workspace_id`、値に workspace のスラッグを設定します。`subject` フィルタも使用できますが、その場合はサブジェクトの文字列全体を指定する必要があり、1つのテンプレート上の1人のユーザーにのみ一致します。
+1. プロバイダーの <strong>Allowed audiences</strong> の値を控えます。テンプレートで必要になります。空のままにした場合、オーディエンスは、プロバイダーのリソース名に `https:` プレフィックスを付けたものになります。例：`https://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/bitrise-rde/providers/bitrise`。
 
-一致する付与がない場合、交換は成功しますが、アクセストークンのリクエストは`iam.serviceAccounts.getAccessToken` denied で失敗します。
+一致する権限付与がない場合、交換は成功しますが、アクセストークンのリクエストは `iam.serviceAccounts.getAccessToken` denied で失敗します。
 
 ### GCP向けテンプレートの設定 {#configuring-a-template-for-gcp}
 
@@ -217,18 +217,18 @@ rde-agent id-token gcp --audience AUDIENCE
 
 </div>
 
-## トークンのセッション要件 {#session-requirements-for-tokens}
+## トークンに関するセッションの要件 {#session-requirements-for-tokens}
 
-セッションは、次の場合にトークンをリクエストできます：
+セッションは、次の場合にトークンをリクエストできます。
 
 - テンプレートから作成されている。
-- マシンが起動している。マシンがまだ起動中でも、<strong>On create</strong> を含むライフサイクルフックはトークンをリクエストできます。
-- WorkspaceメンバーまたはWorkspaceが所有している。[warm pool](/bitrise-rde/configuration/warm-pools)内のセッションは、取得されるまでの間も対象になります：誰かがセッションを取得するまでは、サブジェクト内のセッションオーナーはWorkspaceで、取得後はそのユーザーに変わります。
+- マシンが起動している。マシンが起動処理中でもかまわないため、<strong>On create</strong> を含むライフサイクルフックからトークンをリクエストできます。
+- workspace メンバーまたは workspace が所有している。取得を待機している [warm pool](/bitrise-rde/configuration/warm-pools)のセッションも対象です。誰かがセッションを取得するまで、サブジェクトの所有者は workspace で、取得後に所有者がそのユーザーに変わります。
 
-セッションは、次の場合にトークンをリクエストできません：
+セッションは、次の場合にトークンをリクエストできません。
 
-- テンプレートなしで作成されている。サブジェクトにテンプレート名が含まれるためです。`rde-agent id-token`は、その旨のメッセージを表示して失敗します。
-- マシンが停止した、または存在しない。`rde-agent id-token`は、セッションマシンが実行されていないというメッセージを表示して失敗します。
-- [デバイスプレビューリンク](/bitrise-rde/devices/device-preview-links)から開かれている。リンクを持つ誰もがその中でコマンドを実行できるためです。`rde-agent id-token`は、その旨のメッセージを表示して失敗します。
+- テンプレートなしで作成されている。サブジェクトにテンプレートが含まれるためです。`rde-agent id-token` は、その旨のメッセージで失敗します。
+- マシンが停止している、またはすでに存在しない。`rde-agent id-token` は、セッションのマシンが実行されていない旨のメッセージで失敗します。
+- [デバイスプレビューリンク](/bitrise-rde/devices/device-preview-links)から開かれている。リンクを持つ人なら誰でもそのセッション内でコマンドを実行できるためです。`rde-agent id-token` は、その旨のメッセージで失敗します。
 
-トークンは、発行後、その間にセッションが終了しても1時間有効です。セッションを終了すると、それ以降のトークンは発行されなくなります。
+トークンは、発行後1時間は、その間にセッションが終了しても有効です。セッションを終了すると、以降のトークンは発行されなくなります。

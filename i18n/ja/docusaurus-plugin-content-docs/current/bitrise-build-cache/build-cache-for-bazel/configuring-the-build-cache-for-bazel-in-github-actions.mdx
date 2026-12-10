@@ -20,7 +20,7 @@ CI を Bitrise に移行しなくても、Bitrise Build Cache を使用して、
 
 <Partial_BuildCacheGitHubActionsAuthentication />
 
-## ワークフローへの Build Cache の追加 {#adding-the-build-cache-to-your-workflow}
+## Build Cache をワークフローに追加する {#adding-the-build-cache-to-your-workflow}
 
 1. Bitrise Build Cache CLI をインストールするステップを追加します。
 
@@ -31,25 +31,25 @@ CI を Bitrise に移行しなくても、Bitrise Build Cache を使用して、
        curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b "$HOME/.local/bin" -d
        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
    ```
-1. Bazel を実行するステップの前に、Build Cache for Bazel を有効にするステップを追加します。
+1. Bazel を実行するステップの前に、Build Cache for Bazel を有効化するステップを追加します。
 
    ```yaml
    - name: Activate Bitrise Build Cache for Bazel
      run: bitrise-build-cache activate bazel --cache --cache-push
    ```
 
-   `--cache` はキャッシュからの読み取りを有効にし、`--cache-push` は書き込みを有効にします。CI は通常キャッシュを作成する環境であるため、両方を有効にしておいてください。
+   `--cache` はキャッシュからの読み取りを、`--cache-push` はキャッシュへの書き込みを有効にします。CI は通常、キャッシュを作成する環境であるため、両方を有効にしておいてください。
 
    :::important[コンテナー]
 
-   ジョブがコンテナー内、または複数のコンテナー内で実行される場合、CLI は、高速化する Bazel コマンドと同じコンテナー内で実行する必要があります。
+   ジョブがコンテナー（複数の場合も含む）内で実行される場合、CLI は、高速化する Bazel コマンドと同じコンテナー内で実行する必要があります。
 
    :::
-1. Workspace で Remote Build Execution が有効になっている場合は、`--rbe` フラグを追加することで、GitHub Actions からも使用できます。
+1. workspace で Remote Build Execution を有効にしている場合は、`--rbe` フラグを追加することで、GitHub Actions からも利用できます。
 
    :::note[RBE の有効化]
 
-   RBE を有効にする前に、Workspace 用のワーカーと、リポジトリの `.bazelrc` ファイル内のプール設定を用意しておく必要があります。詳細については、[Remote Build Execution for Bazel](/bitrise-build-cache/build-cache-for-bazel/remote-build-execution-for-bazel)を参照してください。
+   RBE を有効にする前に、workspace 用のワーカーと、リポジトリの `.bazelrc` ファイルにあるプール設定を済ませておく必要があります。詳細については、[Remote Build Execution for Bazel](/bitrise-build-cache/build-cache-for-bazel/remote-build-execution-for-bazel)を参照してください。
 
    :::
 
