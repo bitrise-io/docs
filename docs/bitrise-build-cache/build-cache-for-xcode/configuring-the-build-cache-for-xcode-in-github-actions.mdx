@@ -83,6 +83,42 @@ jobs:
 ```
 
 </TabItem>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC">
+
+The job authenticates with OpenID Connect (OIDC), so there is no token to store. Bitrise shows the workspace slug and the trust policy ID when you add a new Build Cache connection. Neither value is sensitive. For more information, see [Authentication](#authentication).
+
+```yaml
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Bitrise Build Cache CLI
+        run: curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b /tmp/bin -d
+
+      - name: Activate Bitrise Build Cache for Xcode
+        run: /tmp/bin/bitrise-build-cache activate xcode --cache --cache-push
+
+      - name: Build
+        run: |
+          xcodebuild build-for-testing \
+            -workspace MyApp.xcworkspace \
+            -scheme MyApp \
+            -destination 'generic/platform=iOS Simulator'
+```
+
+</TabItem>
 <TabItem value="build-hub" label="Build Hub runners">
 
 The job needs no token and no environment variables. The `runs-on` label targets your pool. Bitrise creates a `bitrise-runner-<pool name>` label for every machine pool, so a pool named `ios-builds` is targeted with `bitrise-runner-ios-builds`.
