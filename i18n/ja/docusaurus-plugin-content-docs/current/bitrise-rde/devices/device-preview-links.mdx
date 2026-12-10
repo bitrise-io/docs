@@ -15,13 +15,13 @@ import GlossTerm from '@site/src/components/GlossTerm';
 
 ## プレビューリンクについて {#about-preview-links}
 
-- リンクは、1つのアプリビルドと1つのデバイス構成に対して発行されます。発行時には何も保存されません。リンクは署名付きトークンであり、誰にも開かれなかったリンクにはコストがかかりません。
-- リンクを開くたびに、<GlossTerm baseform="workspace">workspace</GlossTerm>に新しい<GlossTerm baseform="device session">device session</GlossTerm>が開始され、デバイスの起動、ビルドのダウンロード、アプリのインストールと起動が行われます。1つのリンクで複数のレビュアーが同時に利用できます。
-- リンクから開かれるセッションは、誰がリンクを発行したかにかかわらず、通常の workspace 所有のセッションです。workspace のすべてのメンバーが、RDE UI の <strong>Workspace sessions</strong> でセッションを確認および管理でき、個人のセッション一覧には表示されません。パーソナルアクセストークンで発行したリンクでは作成者としてあなたが記録されますが、リンクは Bitrise 外の人とも共有されるため、そのセッションが個人のセッションになることはなく、保存済みの入力や認証情報も引き継がれません。CI から [Workspace API token](/bitrise-platform/workspaces/workspace-api-token) で発行したリンクには、作成者がまったくありません。
-- 誰も一定時間デバイスを見ていないと、デバイスは自動的にシャットダウンします。プレビューデバイスを復元することはできません。リンクを開き直すと、新しいデバイスが起動します。
-- リンクは有効期限が切れると使えなくなります。すでに開いているデバイスには影響しません。
+- リンクは、1つのアプリビルドと1つのデバイス構成に対して発行されます。発行時には何も保存されません。リンクは署名付きトークンであり、誰も開かないリンクにはコストがかかりません。
+- リンクを開くたびに、<GlossTerm baseform="workspace">workspace</GlossTerm>に新しい <GlossTerm baseform="device session">デバイスセッション</GlossTerm> が開始され、デバイスが起動し、ビルドがダウンロードされ、アプリがインストールおよび起動されます。1つのリンクで複数のレビュアーが同時に利用できます。
+- リンクが開くセッションは、誰がリンクを発行したかにかかわらず、通常の workspace 所有のセッションです。workspace のすべてのメンバーが、RDE UI の <strong>Workspace sessions</strong> でそれらを確認および管理できます。これらは個人のセッション一覧には表示されません。パーソナルアクセストークンで発行したリンクには作成者として自分が記録されますが、リンクは Bitrise 外の人とも共有されるため、そのセッションが個人のセッションになることはなく、保存済みの入力や認証情報も引き継がれません。CI から [workspace API token](/bitrise-platform/workspaces/workspace-api-token)で発行したリンクには、作成者がまったく記録されません。
+- 誰もデバイスを一定時間見ていない状態が続くと、デバイスは自動的にシャットダウンします。プレビューデバイスを復元することはできません。リンクを再度開くと、新しいデバイスが起動します。
+- リンクは有効期限が切れると使用できなくなります。すでに開いているデバイスには影響しません。
 
-ビルドはシミュレーターまたはエミュレーター用のビルドで、匿名の `GET` から絶対 `https` URL で取得できる必要があります。対応する形式については、[Supported platforms](/bitrise-rde/devices/virtual-devices#supported-platforms)を参照してください。署名付きで有効期限のあるダウンロード URL も使用でき、閲覧者には表示されませんが、リンクより長く有効である必要があります。URL の期限が切れた後にリンクを開いた閲覧者のデバイスでは、インストールに失敗します。
+ビルドは、シミュレーターまたはエミュレーターのビルドであり、絶対 `https` URL 上で匿名の `GET` から取得できる必要があります。使用できる形式については、[Supported platforms](/bitrise-rde/devices/virtual-devices#supported-platforms)を参照してください。署名付きで期限のあるダウンロード URL も使用でき、閲覧者には表示されませんが、リンクより長く有効である必要があります。URL の期限が切れた後にリンクを開いた閲覧者には、インストールに失敗したデバイスが表示されます。
 
 ## CI Workflow からリンクを作成する {#creating-a-link-from-a-ci-workflow}
 
@@ -91,9 +91,9 @@ Stepは、後続の Steps 向けに `BITRISE_DEVICE_PREVIEW_URL` と `BITRISE_DE
 bitrise-cli rde preview-link create --device-platform ios --artifact-url https://…/App.zip
 ```
 
-このコマンドは、リンク、その ID、有効期限を出力します。`--output json` を追加すると JSON と同じフィールドが出力され、`--artifact-url-stdin` を追加するとコマンドラインの代わりにファイルから署名付き URL を読み込めます。
+このコマンドは、リンク、その ID、および有効期限を出力します。JSON と同じフィールドを取得するには `--output json` を追加し、コマンドラインではなくファイルから署名付き URL を読み取るには `--artifact-url-stdin` を追加します。
 
-CI や、誰もサインインしていない環境では、<strong>Remote Dev Environments</strong> アクセス権で作成した [Workspace API token](/bitrise-platform/workspaces/workspace-api-token) で認証します。これを `BITRISE_TOKEN` として渡し、workspace を明示的に指定してください。workspace トークンは1つの workspace に属しており、それを検索できないためです。
+CI など、ログインしている人がいない環境では、<strong>Remote Dev Environments</strong> アクセスで作成した [workspace API token](/bitrise-platform/workspaces/workspace-api-token)で認証します。workspace トークンは1つの workspace に属し、それを検索できないため、`BITRISE_TOKEN` として渡し、workspace を明示的に指定してください。
 
 ```bash
 BITRISE_TOKEN=bitwat_… bitrise-cli rde preview-link create --workspace WORKSPACE_ID \
@@ -108,7 +108,7 @@ BITRISE_TOKEN=bitwat_… bitrise-cli rde preview-link create --workspace WORKSPA
 
 ## API でリンクを作成する {#creating-a-link-with-the-api}
 
-create preview link エンドポイントを呼び出します。RDE API の他のエンドポイントと異なり、パーソナルアクセストークンに加えて Workspace API トークンも使用できます。
+プレビューリンク作成エンドポイントを呼び出します。RDE API の他の部分とは異なり、パーソナルアクセストークンに加えて workspace API トークンも使用できます。
 
 ```bash
 curl -X POST "https://api.bitrise.io/rde/v1/workspaces/WORKSPACE_ID/preview-links" \
@@ -126,7 +126,7 @@ curl -X POST "https://api.bitrise.io/rde/v1/workspaces/WORKSPACE_ID/preview-link
   }'
 ```
 
-レスポンスには、共有可能な `url`、リンクの ID、`expires_at` が含まれます。[Create device preview link](/bitrise-rde-api/api-reference/codespaces-service-create-preview-link) を API リファレンスで参照してください。
+レスポンスには、共有可能な `url`、リンクの ID、および `expires_at` が含まれます。API リファレンスの [Create device preview link](/bitrise-rde-api/api-reference/codespaces-service-create-preview-link)を参照してください。
 
 ## リンクオプション {#link-options}
 
@@ -189,14 +189,14 @@ workflows:
 
 ## セキュリティと制限 {#security-and-limits}
 
-プレビューリンクはパスワードと同様に扱ってください。URL を持っている人は誰でも workspace 内のデバイスを開くことができ、リンクを取り消すことはできません。リンクは有効期限が切れるまで動作します。リンクはプルリクエストやチームのチャンネルに投稿し、公開の場には決して投稿しないでください。また、有効期間はレビューサイクルが許す範囲で短くしてください。
+プレビューリンクはパスワードと同様に扱ってください。URL を持つ人は誰でも、workspace でデバイスを開くことができ、リンクを取り消すことはできません。リンクは有効期限が切れるまで機能します。リンクは、プルリクエストやチームのチャンネルに投稿し、公開の場には投稿しないでください。また、有効期間はレビューサイクルに必要な最短の長さにしてください。
 
 1つのリンクで発生しうるコストを抑える制限は次のとおりです。
 
 - リンクは、デフォルトで24時間、最大で72時間有効です。
-- 同時に稼働できるデバイスは、1つのリンクにつき最大5台、workspace につき最大20台です。上限を超える open は、デバイスがシャットダウンするまで拒否されます。
-- 各デバイスは、閲覧者がいない状態で auto-terminate の時間が経過するとシャットダウンし、合計で8時間を超えて動作することはありません。
+- 同時に稼働できるデバイスは、1つのリンクあたり最大5台、workspace あたり最大20台です。上限を超えるオープンは、デバイスがシャットダウンするまで拒否されます。
+- 各デバイスは、閲覧者がいない状態で自動終了ウィンドウが経過するとシャットダウンし、合計で8時間を超えて稼働することはありません。
 
-リンクがすでに開いたデバイスを停止するには、RDE UI の <strong>Workspace sessions</strong> 一覧からセッションを終了または削除するか、`bitrise-cli rde session list --scope workspace` を使用してください。漏えいした Workspace API トークンによる新たなリンクの発行を止めるには、トークンを再生成してください。
+リンクがすでに開いたデバイスを停止するには、RDE UI の <strong>Workspace sessions</strong> 一覧からセッションを終了または削除するか、`bitrise-cli rde session list --scope workspace` を使用します。漏えいした workspace API トークンによる新しいリンクの発行を止めるには、トークンを再生成してください。
 
-プレビューリンクを使用するには、workspace で Remote Dev Environments へのアクセスが必要です。Workspace API トークンでリンクを発行できるのは、<strong>Remote Dev Environments</strong> アクセス権で作成されている場合のみです。
+プレビューリンクを使用するには、workspace で Remote Dev Environments へのアクセスが必要です。workspace API トークンでリンクを発行できるのは、<strong>Remote Dev Environments</strong> アクセスで作成した場合のみです。

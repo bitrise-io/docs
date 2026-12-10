@@ -1,156 +1,155 @@
 ---
 title: "GitHubアプリのインテグレーション"
-description: "Bitrise GitHub Appを使うと、ユーザーはBitrise WorkspaceをGitHubのアカウントまたは組織に、GitHub App経由で接続できます。これにより、きめ細かなアクセス制御、セキュリティの強化、ステータスの自動更新が実現します。"
+description: "Bitrise GitHub App を使うと、ユーザーは自分の Bitrise workspace を GitHub アカウントまたは組織に接続できます。GitHub App は、きめ細かなアクセス制御、高いセキュリティ、自動ステータス更新を提供します。"
 sidebar_position: 3
 slug: /bitrise-platform/repository-access/github-app-integration
 sidebar_label: "GitHub Cloud向けGitHubアプリのインテグレーション"
 ---
-
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import GlossTerm from '@site/src/components/GlossTerm';
 import Partial_SwitchingFromOAuthConnectionToTheGitHubApp from '@site/i18n/ja/partials/switching-from-oauth-connection-to-the-github-app.mdx';
 import Partial_GettingToTheProjectSettingsPage from '@site/i18n/ja/partials/getting-to-the-project-settings-page.mdx';
 
-:::important[GitHub Cloudユーザー向けにサポート]
+:::important[GitHub Cloud ユーザーに対応]
 
-Bitrise GitHubアプリは、すべてのGitHub Cloudユーザーでサポートされています。GitHub Enterprise Serverユーザーは、[GH Enterprise 連携ガイド](/bitrise-platform/repository-access/integrating-github-enterprise-with-bitrise)で説明されているとおり、別のGitHubアプリを作成してインストールする必要があります。
+Bitrise GitHub アプリは、すべての GitHub Cloud ユーザーに対応しています。GitHub Enterprise Server ユーザーは、[GH Enterprise 連携ガイド](/bitrise-platform/repository-access/integrating-github-enterprise-with-bitrise)で説明しているとおり、別の GitHub アプリを作成してインストールする必要があります。
 
 :::
 
-BitriseアカウントをGitHubリポジトリに接続する最も良い方法は、[GitHubアプリ](https://docs.github.com/en/apps/overview)と連携することです。Bitrise GitHubアプリには、連携を簡単にするさまざまな機能があります。
+Bitrise アカウントを GitHub のリポジトリに接続する最適な方法は、[GitHub アプリ](https://docs.github.com/en/apps/overview)と連携することです。Bitrise GitHub アプリには、連携を容易にする次の機能があります：
 
-- このアプリを使用すると、SSHキー、Personal Access Token、service credential userが不要になります。アクセスには、ビルドごとに一時的なアクセストークンを生成するため、セキュリティが大幅に向上します。
-- リポジトリへのきめ細かなアクセスを提供します。GitHub組織全体にアクセス権を付与する必要はなく、アプリがアクセスできる特定のリポジトリを選択できます。
-- アプリをインストールすると、GitHub Checksアプリにより、Bitriseのステータス更新がGitHub上に自動的に直接表示されます。ステータスレポートを別途設定する必要はありません。なお、1つのBitrise <GlossTerm baseform="workspace">Workspace</GlossTerm>に接続できるGitHubアカウントは1つのみですが、GitHub Checksは他のGitHubアカウントが所有するリポジトリに対しても設定できます。
+- このアプリにより、SSH キー、個人アクセストークン、service credential user が不要になります。アクセスのために、ビルドのたびに一時的なアクセストークンを生成するため、セキュリティが大幅に向上します。
+- リポジトリへのきめ細かなアクセスを提供します。GitHub の組織全体にアクセスを許可する必要はなく、アプリがアクセスできる特定のリポジトリを選択できます。
+- アプリをインストールすると、GitHub Checks アプリにより、GitHub 上で Bitrise のステータス更新が自動的に届きます。ステータスレポートを別途設定する必要はありません。1つの Bitrise <GlossTerm baseform="workspace">workspace</GlossTerm> に接続できる GitHub アカウントは1つだけですが、GitHub Checks は他の GitHub アカウントが所有するリポジトリにも設定できます。
 
-:::important[HTTPS URLが必要]
+:::important[HTTPS URL が必要]
 
-GitHubアプリでは、リポジトリにSSHではなくHTTPS URLが必要です。通常はこの点を気にする必要はありません。GitHubアプリ連携を設定すると、プロジェクトのURLが変更されます。問題が発生した場合は、[リポジトリのURLを変更](/bitrise-platform/projects/configuring-the-repository-url-and-the-default-branch#changing-the-repository-url)する手順に従って手動でURLを変更できます。
+GitHub App では、リポジトリに SSH ではなく HTTPS URL が必要です。通常は気にする必要はありません。GitHub App の接続を設定すると、プロジェクトの URL が変更されます。問題がある場合は、URL を手動で変更できます。詳しくは[リポジトリの URL の変更](/bitrise-platform/projects/configuring-the-repository-url-and-the-default-branch#changing-the-repository-url)をご覧ください。
 
 :::
 
 
 ## イベントサブスクリプション {#event-subscriptions}
 
-リポジトリまたは組織にBitrise GitHubアプリをインストールすると、GitHubはそのインストールに対してイベントサブスクリプションを自動的に登録します。これらは、GitHubのリポジトリ設定で手動設定できるリポジトリレベルのWebhookとは別のものです。
+リポジトリまたは組織に Bitrise GitHub App をインストールすると、GitHub はそのインストールに対するイベントサブスクリプションを自動的に登録します。これらは、GitHub のリポジトリ設定で手動で設定できるリポジトリレベルの Webhook とは別のものです。
 
-Bitrise GitHubアプリは、次のイベントをサブスクライブします。
+Bitrise GitHub App は次のイベントをサブスクライブします：
 
-- `push`: ブランチへのプッシュおよびタグのプッシュでビルドをトリガーします。
-- `pull_request`: プルリクエストが作成、更新、または同期されたときにビルドをトリガーします。
-- `issue_comment`: プルリクエストでのコメントベースのビルドトリガーを有効にします。
+- `push`：ブランチのプッシュとタグのプッシュでビルドをトリガーします。
+- `pull_request`：プルリクエストが作成、更新、または同期されたときにビルドをトリガーします。
+- `issue_comment`：プルリクエストでコメントベースのビルドトリガーを有効にします。
 
-これらのサブスクリプションは、アプリのインストールレベルでGitHubにより管理されます。GitHubリポジトリの<strong>Settings → Webhooks</strong>にWebhookとして表示されることはありません。
+これらのサブスクリプションは、アプリのインストールレベルで GitHub が管理します。GitHub リポジトリの <strong>Settings</strong> &gt; <strong>Webhooks</strong> には Webhook として表示されません。
 
-:::warning[GitHubアプリへの切り替え後は手動のWebhookを削除]
+:::warning[GitHub App への切り替え後に手動の Webhook を削除する]
 
-リポジトリに`hooks.bitrise.io`を指す手動設定のWebhookがすでに存在する場合（たとえば、以前のOAuthベースのBitrise連携によるものなど）、該当する各イベントで2つのビルドがトリガーされます。1つはGitHubアプリのサブスクリプションから、もう1つは手動のWebhookからです。
+リポジトリに `hooks.bitrise.io` を指す手動設定の Webhook もある場合（たとえば、以前の OAuth ベースの Bitrise 接続によるもの）、対象となるイベントごとに2つのビルドがトリガーされます。1つは GitHub App のサブスクリプションによるもの、もう1つは手動の Webhook によるものです。
 
-GitHubアプリに切り替えたあとは、ビルドの重複を避けるため、GitHub上のリポジトリの<strong>Settings → Webhooks</strong>ページから手動のBitriseWebhookをすべて削除してください。
+GitHub App に切り替えた後は、ビルドが重複しないように、GitHub のリポジトリの <strong>Settings</strong> &gt; <strong>Webhooks</strong> ページから、手動の Bitrise Webhook をすべて削除してください。
 
 :::
 
 
-## GitHubアプリ連携のインストール {#installing-the-github-app-integration}
+## GitHub アプリ連携のインストール {#installing-the-github-app-integration}
 
-このガイドは、Bitrise GitHubアプリをインストールし、Bitrise WorkspaceをアプリでGitHubアカウントまたは組織に接続したいGitHub Cloudユーザー（GitHub Enterprise Cloudユーザーを含む）を対象としています。
+このガイドは、Bitrise GitHub アプリをインストールし、アプリを使って Bitrise workspace を GitHub アカウントまたは組織に接続したい GitHub Cloud ユーザー（GitHub Enterprise Cloud ユーザーを含む）を対象としています。
 
-GitHub Enterprise Serverユーザー向けには、別のガイド[GitHub EnterpriseとBitriseの連携](/bitrise-platform/repository-access/integrating-github-enterprise-with-bitrise)を用意しています。
+GitHub Enterprise Server ユーザー向けには、別のガイドがあります：[GitHub Enterprise と Bitrise の連携](/bitrise-platform/repository-access/integrating-github-enterprise-with-bitrise)
 
-GitHubアプリ連携経由での接続には、2つの方法があります。
+GitHub アプリ連携では、次の2つの方法で接続できます：
 
-- <strong>Workspace settings</strong>ページから。
-- 新しいBitrise <GlossTerm baseform="project">project</GlossTerm>を追加するとき。
+- <strong>Workspace settings</strong> ページから。
+- 新しい Bitrise <GlossTerm baseform="project">プロジェクト</GlossTerm>を追加するとき。
 
-:::important[WorkspaceあたりのGitHubアプリインストール数]
+:::important[Workspace あたりの GitHub App のインストール]
 
 次の点に注意してください。
 
-- 1つのWorkspaceに接続できるGitHubアプリのインストールは最大10個までです。
-- 1つのGitHubアプリのインストールを複数のWorkspacesに接続することはできません。
-- アプリのGitHub Checks機能は、他のGitHubアカウントが所有するリポジトリでも利用できます。
+- 1つの workspace に接続できる GitHub アプリのインストールは、最大10個です。
+- 1つの GitHub アプリのインストールを、複数の workspaces に接続することはできません。
+- アプリの GitHub Checks 機能は、他の GitHub アカウントが所有するリポジトリでも利用できます。
 
 :::
 
-### Workspace settingsページからのGitHubアプリの接続 {#connecting-a-github-app-from-the-workspace-settings-page}
+### Workspace settings ページからの GitHub アプリの接続 {#connecting-a-github-app-from-the-workspace-settings-page}
 
-Bitrise GitHubアプリのインストールはWorkspaceに紐づいています。インストールと接続状況の確認は、いつでも<strong>Workspace settings</strong>ページから行えます。
+Bitrise GitHub アプリのインストールは、workspace に紐付けられます。<strong>Workspace settings</strong> ページから、いつでもインストールして接続を確認できます。
 
-:::note[GitHub上のSSO]
+:::note[GitHub での SSO]
 
-SAML SSOが必要なGitHub組織向けにGitHubアプリ連携をインストールする場合、組織のリポジトリに接続するにはGitHub上でアクティブなSAML SSOセッションが必要です。
+SAML SSO を必要とする GitHub の組織に GitHub App 連携をインストールする場合、その組織のリポジトリに接続するには、GitHub 上で有効な SAML SSO セッションが必要です。
 
-インストール済みのGitHubアプリが本来アクセスできるはずのall repositoriesにアクセスできない場合は、アクティブなSAML SSOセッションがある状態でGitHub上でアプリを取り消してから再度認証する必要がある場合があります。
+インストールした GitHub アプリが、アクセスできるはずの all repositories にアクセスできない場合は、有効な SAML SSO セッションがある状態で、アプリの認可を取り消し、GitHub で再度認可する必要がある場合があります。
 
-詳細情報と手順については、[GitHubのドキュメントを確認してください](https://docs.github.com/en/enterprise-cloud@latest/apps/using-github-apps/saml-and-github-apps)。
+詳しい情報と手順については、[GitHub のドキュメント](https://docs.github.com/en/enterprise-cloud@latest/apps/using-github-apps/saml-and-github-apps)を確認してください。
 
 :::
 
-1. Bitriseのメインページで、ドロップダウンメニューからWorkspaceを選択します。
-1. 左側のナビゲーションメニューから<strong>Settings</strong>を選択します。
-1. <strong>Workspace settings</strong>ページで<strong>Integrations</strong>を選択します。
-1. <strong>GitHub</strong>を選択し、<strong>Connect</strong>をクリックします。
+1. Bitrise のメインページで、ドロップダウンメニューから workspace を選択します。
+1. 左側のナビゲーションメニューから <strong>Settings</strong> を選択します。
+1. <strong>Workspace settings</strong> ページで <strong>Integrations</strong> を選択します。
+1. <strong>GitHub</strong> を選択し、<strong>Connect</strong> をクリックします。
 
    ![github-account-connection.png](/img/_paligo/uuid-1b49695a-ea36-fe03-f9a1-48a6bfc9a737.png)
-1. これまでにBitrise GitHubアプリを認証したことがない場合、この時点で認証を求められます。
-1. 接続したいGitHub accountまたは組織を選択するよう求められます。必要なものがリストに見つからない場合は、先にそのアカウントまたは組織にアプリをインストールする必要があります。アカウントのリストの下にあるリンクをクリックしてください。
+1. これまでに Bitrise GitHub アプリを認可したことがない場合は、この時点で認可を求められます。
+1. 接続する GitHub account または組織の選択を求められます。必要なものが一覧にない場合は、先にそのアカウントまたは組織に App をインストールする必要があります。アカウント一覧の下にあるリンクをクリックしてください。
 
    ![install-the-app.png](/img/_paligo/uuid-cae94617-17e3-33ce-8cf7-99205e85bd22.png)
-1. リンクをクリックすると、アカウントまたは組織を選択するよう求められます。選択すると、<strong>Install & Authorize</strong>ページに移動します。
-1. <strong>Install & Authorize</strong>ページで、アクセスの種類を選択します。
+1. リンクをクリックすると、アカウントまたは組織の選択を求められます。選択すると、<strong>Install & Authorize</strong> ページに移動します。
+1. <strong>Install & Authorize</strong> ページで、アクセスの種類を選択します：
 
-   - <strong>All repositories</strong>: Bitrise GitHubアプリが、そのアカウントまたは組織に属するall repositories（今後追加されるものを含む）にアクセスできるようになります。
-   - <strong>Only select repositories</strong>: Bitriseがアクセスできるようにするリポジトリを1つ以上選択します。あとから追加することもできますが、その場合はGitHub Appのページでリポジトリへのアクセスを再設定する必要があります。
+   - <strong>All repositories</strong>：Bitrise GitHub App が、アカウントまたは組織に属する all repositories（今後作成されるものを含む）にアクセスできるようになります。
+   - <strong>Only select repositories</strong>：Bitrise がアクセスできるリポジトリを1つ以上選択します。後から追加することもできますが、その場合は GitHub App のページでリポジトリへのアクセスを再設定する必要があります。
 
    ![authorizing-app.png](/img/_paligo/uuid-a25560d9-ce2a-4181-2dc6-59cc4318c577.png)
-1. 完了したら<strong>Install & Authorize</strong>をクリックします。<strong>Workspace settings</strong>ページにリダイレクトされます。
+1. 完了したら <strong>Install & Authorize</strong> をクリックします。<strong>Workspace settings</strong> ページにリダイレクトされます。
 
-   :::important[認証]
+   :::important[認可]
 
-   GitHub上でnot authorizedの場合でも、アプリのインストールをリクエストできます。GitHubの管理者がインストールを承認したら、戻ってリストから<strong>App installation</strong>を選択してください。
+   アプリをインストールするための権限が GitHub にない（not authorized）場合でも、インストールをリクエストできます。GitHub の管理者がインストールを承認したら、戻ってきて一覧から <strong>App installation</strong> を選択できます。
 
    :::
-1. OAuth連携を使用している既存のアプリがある場合は、[GitHubアプリ連携への切り替え](/bitrise-platform/repository-access/github-app-integration#switching-from-oauth-connection-to-the-github-app)をお勧めします。
+1. OAuth 接続の既存のアプリがある場合は、[GitHub App 接続に切り替える](/bitrise-platform/repository-access/github-app-integration#switching-from-oauth-connection-to-the-github-app)ことをおすすめします。
 
-### 新しいプロジェクトを追加するときのGitHubアプリの接続 {#connecting-a-github-app-when-adding-a-new-project}
+### 新しいプロジェクトを追加するときの GitHub アプリの接続 {#connecting-a-github-app-when-adding-a-new-project}
 
-:::note[GitHub上のSSO]
+:::note[GitHub での SSO]
 
-SAML SSOが必要なGitHub組織向けにGitHubアプリ連携をインストールする場合、組織のリポジトリに接続するにはGitHub上でアクティブなSAML SSOセッションが必要です。
+SAML SSO を必要とする GitHub の組織に GitHub App 連携をインストールする場合、その組織のリポジトリに接続するには、GitHub 上で有効な SAML SSO セッションが必要です。
 
-インストール済みのGitHubアプリが本来アクセスできるはずのall repositoriesにアクセスできない場合は、アクティブなSAML SSOセッションがある状態でGitHub上でアプリを取り消してから再度認証する必要がある場合があります。
+インストールした GitHub アプリが、アクセスできるはずの all repositories にアクセスできない場合は、有効な SAML SSO セッションがある状態で、アプリの認可を取り消し、GitHub で再度認可する必要がある場合があります。
 
-詳細情報と手順については、[GitHubのドキュメントを確認してください](https://docs.github.com/en/enterprise-cloud@latest/apps/using-github-apps/saml-and-github-apps)。
+詳しい情報と手順については、[GitHub のドキュメント](https://docs.github.com/en/enterprise-cloud@latest/apps/using-github-apps/saml-and-github-apps)を確認してください。
 
 :::
 
-Bitriseで[新しいプロジェクトを追加](/bitrise-build-cache/getting-started-with-the-build-cache/getting-started-with-the-build-cache#adding-a-new-connection-to-the-build-cache)する過程で、Bitriseがリポジトリにどのようにアクセスするかを選択する必要があります。この過程で、GitHubアプリ経由でプロジェクトを接続できます。
+Bitrise で[新しいプロジェクトを追加](/bitrise-build-cache/getting-started-with-the-build-cache/getting-started-with-the-build-cache#adding-a-new-connection-to-the-build-cache)する際には、Bitrise がリポジトリにアクセスする方法を選択する必要があります。この手順で、GitHub アプリ経由でプロジェクトを接続できます。
 
 1. [新しいプロジェクトの追加](/bitrise-build-cache/getting-started-with-the-build-cache/getting-started-with-the-build-cache#adding-a-new-connection-to-the-build-cache)を開始します。
-1. <strong>Select a repository</strong>セクションで、<strong>Provider</strong>ドロップダウンメニューから<strong>GitHub App (recommended)</strong>を選択します。
+1. <strong>Select a repository</strong> セクションで、<strong>Provider</strong> ドロップダウンメニューから <strong>GitHub App (recommended)</strong> を選択します。
 
    ![select-repository.png](/img/_paligo/uuid-5fa460a4-aa40-627b-9ccd-d820ef1af5db.png)
-1. <strong>Connect account</strong>をクリックします。
+1. <strong>Connect account</strong> をクリックします。
 
    ![connect-github-app.png](/img/_paligo/uuid-bbcc5c35-f82c-f026-b5a7-92bb3040d6da.png)
-1. 接続したいGitHub accountまたは組織を選択するよう求められます。必要なものがリストに見つからない場合は、先にそのアカウントまたは組織にアプリをインストールする必要があります。アカウントのリストの下にあるリンクをクリックしてください。
+1. 接続する GitHub account または組織の選択を求められます。必要なものが一覧にない場合は、先にそのアカウントまたは組織に App をインストールする必要があります。アカウント一覧の下にあるリンクをクリックしてください。
 
    ![install-the-app.png](/img/_paligo/uuid-cae94617-17e3-33ce-8cf7-99205e85bd22.png)
-1. リンクをクリックすると、アカウントまたは組織を選択するよう求められます。選択すると、<strong>Install & Authorize</strong>ページに移動します。
-1. <strong>Install & Authorize</strong>ページで、アクセスの種類を選択します。
+1. リンクをクリックすると、アカウントまたは組織の選択を求められます。選択すると、<strong>Install & Authorize</strong> ページに移動します。
+1. <strong>Install & Authorize</strong> ページで、アクセスの種類を選択します：
 
-   - <strong>All repositories</strong>: Bitrise GitHubアプリが、そのアカウントまたは組織に属するall repositories（今後追加されるものを含む）にアクセスできるようになります。
-   - <strong>Only select repositories</strong>: Bitriseがアクセスできるようにするリポジトリを1つ以上選択します。あとから追加することもできますが、その場合はGitHub Appのページでリポジトリへのアクセスを再設定する必要があります。
+   - <strong>All repositories</strong>：Bitrise GitHub App が、アカウントまたは組織に属する all repositories（今後作成されるものを含む）にアクセスできるようになります。
+   - <strong>Only select repositories</strong>：Bitrise がアクセスできるリポジトリを1つ以上選択します。後から追加することもできますが、その場合は GitHub App のページでリポジトリへのアクセスを再設定する必要があります。
 
    ![authorizing-app.png](/img/_paligo/uuid-a25560d9-ce2a-4181-2dc6-59cc4318c577.png)
-1. 完了したら<strong>Install & Authorize</strong>をクリックします。新しいBitrise projectの追加を続けるためにリダイレクトされます。
+1. 完了したら <strong>Install & Authorize</strong> をクリックします。新しい Bitrise project の追加を続行するページにリダイレクトされます。
 
-:::note[複数のGitHub組織を1つのBitrise workspaceに接続する]
+:::note[複数の GitHub 組織を Bitrise workspace に接続する]
 
-メインのソースコードとは別のGitHub組織／アカウントに保存されているコードにビルドからアクセスしたい場合は、<strong>+ Add GitHub account</strong>ボタンを使用して複数のGitHub組織をBitrise Workspaceに接続できます。
+メインのソースコードとは別の GitHub の組織／アカウントに保存されているコードにビルドからアクセスしたい場合は、<strong>+ Add GitHub account</strong> ボタンを使って、複数の GitHub 組織を Bitrise workspace に接続できます。
 
-Workspaceの<strong>GitHub</strong>アプリページでは、Bitrise GitHubアプリをインストール済みのプロジェクト管理者が<strong>+ Add GitHub account</strong>ボタンを見つけられます。これにより、workspaceに最大<strong>10個のGitHub account／組織</strong>を接続できます。
+workspace の <strong>GitHub</strong> アプリページには、Bitrise GitHub アプリをインストールしたプロジェクト管理者が使える <strong>+ Add GitHub account</strong> ボタンがあります。これにより、最大 <strong>10個の GitHub account／組織</strong> を workspace に接続できます。
 
 ![multipleGithuborgs.png](/img/_paligo/uuid-6986251f-485b-cef8-01b9-c6110f4e4e4f.png)
 
