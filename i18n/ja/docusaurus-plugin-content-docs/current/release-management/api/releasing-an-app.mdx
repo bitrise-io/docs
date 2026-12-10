@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 リリース候補がストアにアップロードされ、すべての承認が完了すると、ユーザーへのリリースが可能になります。iOSの場合、まずApp Store審査にアプリを提出する必要もあります。Androidのリリースはリリースステップに直接進みます。
 
-Store Releases のサブAPIのベースURLは次のとおりです: `https://api.bitrise.io/release-management/v2/store-releases/v1`。エンドポイント、パラメーター、スキーマの全一覧については、[Store Releases APIリファレンス](/release-management-api/store-releases/api-reference/release-management-api-app-versions)を参照してください。
+Store Releases のサブAPIのベースURLは次のとおりです： `https://api.bitrise.io/release-management/v2/store-releases/v1`。エンドポイント、パラメーター、スキーマの全一覧については、[Store Releases APIリファレンス](/release-management-api/store-releases/api-reference/release-management-api-app-versions)を参照してください。
 
 ## ベータ配信の設定（iOS） {#configuring-beta-distribution-ios}
 
@@ -52,9 +52,9 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
 
 ## リリースノートの追加（Android） {#adding-release-notes-android}
 
-リリースノートはアプリのGoogle Play Store掲載ページの<strong>新機能</strong>の下に表示され、ユーザーがアプリを更新する前後に表示されます。複数の言語でノートを提供できます。Google Playはユーザーのデバイス言語に一致するバージョンを表示し、一致するものがない場合は`en-US`にフォールバックします。
+リリースノートは、アプリのGoogle Playのリストの<strong>What's new</strong>に表示され、アプリを更新する前と後にユーザーへ表示されます。複数の言語でノートを指定できます。Google Playは、ユーザーのデバイスの言語に一致するバージョンを表示し、一致するものがない場合は`en-US`にフォールバックします。
 
-[BCP 47言語タグ](https://www.rfc-editor.org/rfc/bcp/bcp47.txt)を使用して、言語とテキストのペアの配列を`release_notes`フィールドに渡します（例: `en-US`、`de-DE`、`fr-FR`）:
+[BCP 47言語タグ](https://www.rfc-editor.org/rfc/bcp/bcp47.txt)（例：`en-US`、`de-DE`、`fr-FR`）を使って、言語とテキストのペアの配列を`release_notes`フィールドに渡します。
 
 ```bash
 curl -X PUT "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/google-play-store/localized-release-notes" \
@@ -74,7 +74,7 @@ curl -X PUT "https://api.bitrise.io/release-management/v2/store-releases/v1/app-
   }'
 ```
 
-各リリースノートのテキストは最大500文字まで指定できます。
+各リリースノートのテキストは、最大500文字です。
 
 ## ストア審査への提出（iOS） {#submitting-for-store-review-ios}
 
@@ -90,7 +90,7 @@ API経由で提出されたAndroidのリリースは、設定済みのGoogle Pla
 | [`GET /app-versions/{id}/apple-app-store/review/status`](/release-management-api/store-releases/api-reference/get-review-status) | 現在のApp Store審査ステータスを取得します。 | 誰でも |
 | [`POST /app-versions/{id}/apple-app-store/review/cancel`](/release-management-api/store-releases/api-reference/cancel-review) | 保留中の審査提出をキャンセルします。 | リリースマネージャー |
 
-リリースをApp Store審査に提出します:
+リリースをApp Store審査に提出します：
 
 ```bash
 curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/apple-app-store/review/submit" \
@@ -111,7 +111,7 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
 
 `copy_primary_whats_new: true`を設定すると、プライマリロケールの「新機能」テキストが、テキストが未設定の他のすべてのローカライズにコピーされます。
 
-審査ステータスを確認するには:
+審査ステータスを確認するには：
 
 ```bash
 curl -X GET "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/apple-app-store/review/status" \
@@ -124,7 +124,7 @@ curl -X GET "https://api.bitrise.io/release-management/v2/store-releases/v1/app-
 <Tabs groupId="platform">
 <TabItem value="ios" label="iOS">
 
-リリースする前に、アップデートをユーザーにロールアウトする方法を設定します:
+リリースする前に、アップデートをユーザーにロールアウトする方法を設定します：
 
 ```bash
 curl -X PATCH "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/apple-app-store/release/settings" \
@@ -136,7 +136,7 @@ curl -X PATCH "https://api.bitrise.io/release-management/v2/store-releases/v1/ap
   }'
 ```
 
-`release_type`のオプション:
+`release_type`のオプション：
 - `AFTER_APPROVAL`: Appleによる承認後に自動的にリリースします。
 - `MANUAL`: 手動でトリガーするまでリリースを保留します。
 - `SCHEDULED`: 指定した日時にリリースします（ISO 8601形式の`earliest_release_date`が必要です）。
@@ -178,7 +178,7 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
 | [`POST /app-versions/{id}/apple-app-store/release/continue`](/release-management-api/store-releases/api-reference/continue-phased-release-ios) | 一時停止中の段階的リリースを再開します。 | リリースマネージャー |
 | [`POST /app-versions/{id}/apple-app-store/release/complete`](/release-management-api/store-releases/api-reference/complete-phased-release-ios) | 段階的リリースを即座に完了します。 | リリースマネージャー |
 
-リリースをトリガーします:
+リリースをトリガーします：
 
 ```bash
 curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/apple-app-store/release" \
@@ -186,7 +186,7 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
   -H "Content-Type: application/json"
 ```
 
-release statusを確認します:
+release statusを確認します：
 
 ```bash
 curl -X GET "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/apple-app-store/release/status" \
@@ -209,7 +209,7 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
 | --- | --- | --- |
 | [`POST /app-versions/{id}/google-play-store/release`](/release-management-api/store-releases/api-reference/create-store-release-android) | 全ユーザーまたは一部のユーザーにリリースします。 | リリースマネージャー |
 
-全ユーザーにリリースします:
+全ユーザーにリリースします：
 
 ```bash
 curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/google-play-store/release" \
@@ -220,7 +220,7 @@ curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app
   }'
 ```
 
-10%から開始する段階的ロールアウトの場合:
+10%から開始する段階的ロールアウトの場合：
 
 ```bash
 curl -X POST "https://api.bitrise.io/release-management/v2/store-releases/v1/app-versions/RELEASE_ID/google-play-store/release" \
