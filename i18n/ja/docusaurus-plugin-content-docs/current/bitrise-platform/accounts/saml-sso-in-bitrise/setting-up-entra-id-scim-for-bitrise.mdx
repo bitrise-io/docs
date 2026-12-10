@@ -44,7 +44,7 @@ BitriseはEntra IDのギャラリーアプリではありません。Microsoft�
 
 - <strong>Tenant URL:</strong> [SCIMのベースURL](#generating-scim-credentials-on-bitrise)。
 - <strong>Secret token:</strong> [SCIMの認証トークン](#generating-scim-credentials-on-bitrise)。
-- <strong>一意の識別子フィールド:</strong> `userName`(ユーザーのメールアドレスにマッピング)。
+- <strong>一意の識別子フィールド：</strong> `userName`（ユーザーのメールアドレスにマッピング）。
 
 <strong>Provisioning Mode</strong>を設定する際は、<strong>Automatic</strong>を選択します。Bitriseにプッシュするユーザーとグループを制御するには、<strong>Sync only assigned users and groups</strong>を使用します。
 
@@ -62,7 +62,7 @@ Entra IDのプロビジョニング設定で<strong>Test Connection</strong>を�
 
 BitriseはSCIM 2.0のCore User SchemaおよびCore Group Schema(RFC 7643/7644)を実装しています。Entra IDのデフォルトの属性マッピングは、カスタム変換なしで動作します。
 
-サポートされるユーザー属性:
+サポートされるユーザー属性：
 
 - `userName`: ユーザーの一意の識別子。Entra IDはこれをユーザーのUser Principal Name(UPN)にマッピングします。通常はメールアドレスと一致します
 - `emails`: ユーザーのメールアドレス
@@ -71,7 +71,7 @@ BitriseはSCIM 2.0のCore User SchemaおよびCore Group Schema(RFC 7643/7644)�
 - `active`: ユーザーが有効かどうか。デプロビジョニングするには`false`に設定します
 - `externalId`: Entra IDによって割り当てられる、ユーザーの不変の一意なID。ユーザーのUPNが変更されても値は変わりません
 
-サポートされるグループ属性:
+サポートされるグループ属性：
 
 - `displayName`: Entra ID内のグループ名
 - `members`: グループ内のユーザーのリスト
@@ -80,34 +80,34 @@ BitriseはSCIM 2.0のCore User SchemaおよびCore Group Schema(RFC 7643/7644)�
 
 ## グループの動作 {#group-behavior}
 
-<strong>Nameの一致:</strong> Entra IDがグループをプッシュすると、Bitriseは同じ名前の既存グループにリンクするか、新しいグループを作成します。一致判定は大文字・小文字を区別し、完全一致で行われます。`ios_dev`と`iOS Dev`は異なるグループとして扱われます。同期を有効にする前に、Entra IDのグループ名が既存のBitriseのグループ名と完全に一致していることを確認してください。
+<strong>Nameの一致：</strong> Entra IDがグループをプッシュすると、Bitriseは同じ名前の既存グループにリンクするか、新しいグループを作成します。一致判定は大文字・小文字を区別し、完全一致で行われます。`ios_dev`と`iOS Dev`は異なるグループとして扱われます。同期を有効にする前に、Entra IDのグループ名が既存のBitriseのグループ名と完全に一致していることを確認してください。
 
-<strong>Entra IDがメンバーシップの正式なソースになる:</strong> Entra IDがグループを同期すると、そのグループのメンバーシップが制御されます。Bitriseで手動追加されたメンバーのうち、対応するEntra IDのグループに存在しないユーザーは、次回の同期時に削除されます。
+<strong>Entra IDがメンバーシップの正式なソースになる：</strong> Entra IDがグループを同期すると、そのグループのメンバーシップが制御されます。Bitriseで手動追加されたメンバーのうち、対応するEntra IDのグループに存在しないユーザーは、次回の同期時に削除されます。
 
-<strong>Protectedグループ:</strong> Global AccessグループおよびSAMLのデフォルトグループは、SCIM経由で削除できません。意図しないメンバーシップの変更を避けるため、これらのグループはEntra IDの同期対象から除外してください。
+<strong>Protectedグループ：</strong> Global AccessグループおよびSAMLのデフォルトグループは、SCIM経由で削除できません。意図しないメンバーシップの変更を避けるため、これらのグループはEntra IDの同期対象から除外してください。
 
 ## ユーザープロビジョニングの動作 {#user-provisioning-behavior}
 
-<strong>メールによるアクティベーション手順が不要:</strong> 検証済みドメイン上でSCIMによりプロビジョニングされたユーザーは、直ちに確認済みの有効な状態で作成されます。Bitriseからのメールアクティベーションリンクは送信されません。初回ログイン時には、Entra IDのSSOフローに直接リダイレクトされます。
+<strong>メールによるアクティベーション手順が不要：</strong> 検証済みドメイン上でSCIMによりプロビジョニングされたユーザーは、直ちに確認済みの有効な状態で作成されます。Bitriseからのメールアクティベーションリンクは送信されません。初回ログイン時には、Entra IDのSSOフローに直接リダイレクトされます。
 
 <strong>Default workspace role:</strong> SCIMによってプロビジョニングされたすべてのユーザーには、デフォルトでWorkspace Viewerロールが付与されます。このロールにはBitrise CIプロダクトへのアクセス権は含まれません。プロビジョニング時に別のロールを割り当てるには、Entra IDで`roles`属性を設定します。[SCIMによるworkspaceとプロダクトロールの管理](/bitrise-platform/accounts/saml-sso-in-bitrise/configuring-scim#managing-workspace-and-product-roles-via-scim)を参照してください。
 
 ## デプロビジョニングの動作 {#deprovisioning-behavior}
 
-Entra IDでユーザーの割り当てを削除した場合、またはEntra IDが`PATCH active:false`または`DELETE`リクエストを送信した場合:
+Entra IDでユーザーの割り当てを削除した場合、またはEntra IDが`PATCH active:false`または`DELETE`リクエストを送信した場合：
 
 - ユーザーはworkspace、およびその中のすべてのグループから同時に削除されます。
 - 個人アクセストークンは有効なまま残りますが、workspace内のすべてのリソースへのアクセス権を失います。
 - ワークフローとシークレットは保持され、自動的には再割り当てされません。
 - シートは直ちに解放されます。
 
-<strong>デプロビジョニングされたユーザーの再プロビジョニング:</strong> デプロビジョニングされたユーザーのアカウントは削除されず、workspaceから削除されるだけです。同じメールアドレスでSCIM経由の再プロビジョニングはサポートされており、Entra IDで再度割り当てられると、通常どおりSCIM経由でグループメンバーシップを管理できます。
+<strong>デプロビジョニングされたユーザーの再プロビジョニング：</strong> デプロビジョニングされたユーザーのアカウントは削除されず、workspaceから削除されるだけです。同じメールアドレスでSCIM経由の再プロビジョニングはサポートされており、Entra IDで再度割り当てられると、通常どおりSCIM経由でグループメンバーシップを管理できます。
 
 ## 既存のworkspaceメンバーの移行 {#migrating-existing-workspace-members}
 
 SCIMはプッシュベースです。Bitriseは、Entra IDから送信されたリクエストに対してのみ処理を行います。Entra IDで割り当てられていない既存のworkspaceメンバーには変更が加えられず、workspace内にそのまま残ります。
 
-メンバーとグループを含む既存のworkspaceを移行するには:
+メンバーとグループを含む既存のworkspaceを移行するには：
 
 1. SCIMを有効にする前に、関連するすべてのメールドメインを検証します。
 1. Entra IDのグループ名を、既存のBitriseのグループ名と完全に一致させます。
@@ -116,8 +116,8 @@ SCIMはプッシュベースです。Bitriseは、Entra IDから送信された�
 
 ドライランやプレビューモードはありません。段階的なパイロットアプローチが実質的な代替手段となります。
 
-## 未検証ドメイン上のユーザー {#users-on-unverified-domains}
+## 未検証のドメイン上のユーザー {#users-on-unverified-domains}
 
-メールアドレスのドメインがBitriseで検証されていないユーザーは、SCIM経由で管理できません。プロビジョニングまたは変更を試みても拒否されます。ドメインが検証されるまで、これらのユーザーはEntra IDの割り当て対象から除外してください。
+Bitriseで検証されていないドメインのメールアドレスを持つユーザーは、SCIMでは管理できません。そのようなユーザーのプロビジョニングや変更を試みると、拒否されます。ドメインが検証されるまで、これらのユーザーをEntra IDの割り当てスコープから除外してください。
 
-追加のドメインを検証するには、Workspace Settingsに移動し、<strong>Domain verification</strong>の下で各ドメインを追加します。各ドメインは個別に検証する必要があります。
+ドメインを追加で検証するには、<strong>Workspace settings</strong>に移動し、<strong>Domain verification</strong>の下に各ドメインを追加します。各ドメインは個別に検証する必要があります。

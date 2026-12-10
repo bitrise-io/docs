@@ -20,78 +20,78 @@ GitHub Actions で Build Hub を正常に使用するには、次の操作が必
 1. [GitHub Actions ワークフロー](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を設定して、ビルドに Bitrise インフラストラクチャを使用します。
 
 
-## マシンプールを作成する {#creating-a-machine-pool}
+## マシンプールの作成 {#creating-a-machine-pool}
 
-Bitrise ハードウェア上で GitHub Actions ビルドを実行するマシンプールを作成します。認証方法によってプロセスが異なります。
+Bitrise ハードウェア上で GitHub Actions のビルドを実行するためのマシンプールを作成します。手順は認証方法によって異なります。
 
-- <strong>Organization</strong>：GitHub 組織にインストールした [Bitrise - Build Hub GitHub App](/bitrise-build-hub/build-hub-for-github-actions/build-hub-for-github-actions-overview#authentication) を使用します。ランナーはランナーグループに登録されます。
-- <strong>Personal account</strong>：個人の GitHub アカウントにインストールした同じ GitHub App を使用します。個人アカウントにはランナーグループがないため、ランナーは単一のリポジトリに直接登録されます。
-- <strong>Personal access token</strong>：[GitHub パーソナルアクセストークン](#creating-github-personal-access-tokens-for-build-hub) を使用します。Enterprise プランのみで利用できます。
+- <strong>Organization</strong>：GitHub organization にインストールされた [Bitrise - Build Hub GitHub App](/bitrise-build-hub/build-hub-for-github-actions/build-hub-for-github-actions-overview#authentication)。ランナーはランナーグループに登録されます。
+- <strong>Personal account</strong>：個人の GitHub アカウントにインストールされた同じ GitHub App。個人アカウントにはランナーグループがないため、ランナーは単一のリポジトリに直接登録されます。
+- <strong>Personal access token</strong>：[GitHub personal access token](#creating-github-personal-access-tokens-for-build-hub)。Enterprise プランのみ。
 
 <Tabs>
 <TabItem value="github-app-organization" label="Organization" default>
 
-:::important[パブリックリポジトリ]
+:::important[Public repositories]
 
-パブリックリポジトリ向けのビルドを実行する予定がある場合は、マシンプールが登録されるランナーグループで、GitHub の（<strong>Organization settings</strong> → <strong>Actions</strong> → <strong>Runner group</strong>）<strong>Allow public repositories</strong>を有効にする必要があります。これを行わないと、GitHub は Build Hub ランナーにパブリックリポジトリからのジョブをディスパッチしません。プール、ラベル、認証がすべて正常であっても、ジョブは無期限にキューに残ったままになります。
+パブリックリポジトリのビルドを実行する場合、マシンプールの登録先となるランナーグループで、GitHub の <strong>Allow public repositories</strong> を有効にする必要があります（<strong>Organization settings</strong> > <strong>Actions</strong> > <strong>Runner group</strong>）。この設定がないと、GitHub はパブリックリポジトリからのジョブを Build Hub ランナーにディスパッチしません。プール、ラベル、認証がすべて正常でも、ジョブは無期限にキューに入ったままになります。
 
-<strong>Enable、この設定は自己責任で使用してください。</strong> GitHub では重大なセキュリティ上の理由から、デフォルトでこれが無効になっています。パブリックリポジトリ上のフォーク PR ワークフローは、セルフホストの Build Hub ランナー上で外部コントリビューターの信頼できないコードを実行できるため、ビルド環境、シークレット、インフラストラクチャが危険にさらされます。有効にする前に、少なくともフォーク PR のワークフローに承認を必須にしてください。詳しくは、GitHub ドキュメントの[パブリックフォークからのワークフロー実行の承認](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks)を参照してください。
+<strong>Enable この設定は自己責任で有効にしてください。</strong> GitHub では、重大なセキュリティ上の理由からこの設定がデフォルトで無効になっています。パブリックリポジトリのフォーク PR ワークフローは、外部のコントリビューターによる信頼できないコードを、セルフホストの Build Hub ランナー上で実行できてしまい、ビルド環境、シークレット、インフラストラクチャが危険にさらされます。有効にする前に、少なくともフォークからの PR に対するワークフローの承認を必須にしてください。GitHub のドキュメントの [Approving workflow runs from public forks](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) を参照してください。
 
 :::
 
 1. 左側のナビゲーションバーで <strong>Build Hub</strong> を選択します。
 1. <strong>Machine pool</strong> をクリックします。
 
-   ![左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンがハイライトされた Build Hub ページ](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
-1. <strong>CI provider</strong> ドロップダウンメニューを開きます。既存の connected account を選択するか、<strong>Connect account</strong> をクリックして新規に追加します。
+   ![Build Hub ページ。左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンが強調表示されています](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
+1. <strong>CI provider</strong> ドロップダウンメニューを開きます。connected account 済みのものを選択するか、<strong>Connect account</strong> をクリックして新しく追加します。
 1. GitHub <strong>(GitHub App)</strong> を選択し、<strong>Continue to install</strong> をクリックします。
 
    ![SCR-20260320-mmwy.png](/img/_paligo/uuid-115c121e-082e-a3b6-6741-f53cdab5d89e.png)
-1. リソースオーナーとして、GitHub 組織を選択します。
+1. リソースオーナーとして、お使いの GitHub organization を選択します。
 1. リポジトリのスコープを選択します。
 
-   - <strong>All repositories</strong>: 組織が所有する現在および今後のすべてのリポジトリに適用されます。パブリックリポジトリ（読み取り専用）も含まれます。
-   - <strong>Only select repositories</strong>: 少なくとも1つのリポジトリを選択します。パブリックリポジトリ（読み取り専用）も含まれます。
+   - <strong>All repositories</strong>：organization が所有する現在および将来のすべてのリポジトリに適用されます。パブリックリポジトリ（読み取り専用）も含まれます。
+   - <strong>Only select repositories</strong>：少なくとも 1 つのリポジトリを選択します。パブリックリポジトリ（読み取り専用）も含まれます。
 
-   インストールを特定のリポジトリに限定した場合、そのワークフローの `runs-on` ラベルがこのプールと一致していても、Bitrise はそのリスト外のリポジトリに対してジョブをディスパッチできません。
+   インストールを特定のリポジトリにスコープした場合、そのワークフローの `runs-on` ラベルがこのプールと一致していても、Bitrise はその一覧以外のリポジトリのジョブをディスパッチできません。
 
    ![SCR-20260320-nqmt.png](/img/_paligo/uuid-6186a9bb-4a81-f79c-3200-1e65de613b47.png)
 1. 一意の <strong>Pool name</strong> を設定します。作成後は変更できません。
 1. <strong>CI provider</strong> ドロップダウンメニューで connected account を選択します。
 1. <strong>Runner group</strong> を追加します。
 
-   [ランナーグループ](https://docs.github.com/en/actions/concepts/runners/runner-groups) は GitHub でセキュリティ境界を作成し、どのリポジトリまたは組織がランナーにジョブをディスパッチできるかを制御します。グループが GitHub にまだ存在しない場合は、Bitrise が自動的に作成します。ランナーグループは、ワークフローでこの特定のプールをターゲットにするためには使用しません。代わりにラベルと `runs-on` プロパティを使用してください。
+   [ランナーグループ](https://docs.github.com/en/actions/concepts/runners/runner-groups)は、GitHub 内でセキュリティ境界を作成し、どのリポジトリまたは organization がランナーにジョブをディスパッチできるかを制御します。グループが GitHub にまだ存在しない場合は、Bitrise が自動的に作成します。ランナーグループは、ワークフロー内でこの特定のプールを指定する目的では使用されません。代わりにラベルと `runs-on` プロパティを使用してください。
 
    完了したら、<strong>Next</strong> をクリックします。
 1. <strong>Image</strong> ドロップダウンメニューでイメージを選択します。
 
-   イメージは [stack reports ページ](https://bitrise.io/stacks) で確認できます。
+   イメージは[スタックレポートページ](https://bitrise.io/stacks)で確認できます。
 1. <strong>Machine type</strong> ドロップダウンメニューでマシンタイプを選択します。
 
-   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)をご覧ください。
-1. プールの <strong>Capacity</strong>（マシン数の上限）を設定します。選択したマシンタイプで利用可能な数までです。
+   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)を参照してください。
+1. プールの <strong>Capacity</strong> を設定します。選択したマシンタイプで利用可能な数を上限として、マシンの上限を設定します。
 
-   - <strong>Maximum</strong>: このプールが同時に実行する最大マシン数です。
-   - <strong>Minimum</strong>: このフィールドが workspace で利用可能な場合、これは GitHub App 接続でのみ表示されます。マシンを稼働し続けることで、次のビルドが即座に開始されます。作業がないときにゼロまでスケールダウンするには、0 のままにします。
+   - <strong>Maximum</strong>：このプールが同時に実行する最大マシン数。
+   - <strong>Minimum</strong>：お使いの workspace でこのフィールドが利用できる場合、GitHub App 接続でのみ表示されます。マシンを稼働させ続けることで、次のビルドがすぐに開始されます。処理がないときにゼロまでスケールダウンするには、0 のままにしてください。
 
    完了したら、<strong>Next</strong> をクリックします。
-1. GitHub のキャッシュバックエンドの代わりに Bitrise インフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
+1. GitHub のキャッシュバックエンドの代わりに Bitrise のインフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
 
-   これにより、キャッシュ操作が高速化されます。
-1. 必要に応じて、Workflow が実行される前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
+   これにより、キャッシュ操作が高速になります。
+1. 必要に応じて、Workflow の実行前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
 
-   ウォームアップスクリプトが不要な場合は、空のままにします。
+   ウォームアップスクリプトが不要な場合は、空のままにしてください。
 
-   :::important[ゼロ以外の終了コード]
+   :::important[Non-zero exit code]
 
-   ビルド開始の失敗を防ぐため、エラー発生時にスクリプトがゼロ以外の終了コードを返すようにしてください。
+   ビルド開始の失敗を防ぐため、エラーが発生した場合にスクリプトがゼロ以外の終了コードを返すようにしてください。
 
    :::
 
    完了したら、<strong>Next</strong> をクリックします。
-1. 必要に応じて、ワークフローでこのプールをターゲットにしやすくするための追加のラベルを追加します。
+1. 必要に応じて、ワークフローでこのプールを指定しやすくするために、ラベルを追加します。
 
-   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用し、これらは変更も削除もできません。これらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは [GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールをターゲットにする方法であるため、ワークフローファイル内の `runs-on` プロパティがここで設定したラベルと同じものを使用していることを確認してください。ランナープールにジョブの `runs-on` プロパティで指定されたすべてのラベルが揃っていない場合、そのジョブはそのプールでは実行されません。
+   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用します。これらは変更も削除もできません。それらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは、[GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールを指定する手段です。ワークフローファイルの `runs-on` プロパティに、ここで設定したものと同じラベルを必ず使用してください。ジョブの `runs-on` プロパティで指定されたすべてのラベルをランナープールが持っていない場合、ジョブはそのプールで実行されません。
 1. <strong>Create pool</strong> をクリックします。
 
 </TabItem>
@@ -100,113 +100,113 @@ Bitrise ハードウェア上で GitHub Actions ビルドを実行するマシ�
 1. 左側のナビゲーションバーで <strong>Build Hub</strong> を選択します。
 1. <strong>Machine pool</strong> をクリックします。
 
-   ![左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンがハイライトされた Build Hub ページ](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
-1. <strong>CI provider</strong> ドロップダウンメニューを開きます。既存の connected account を選択するか、<strong>Connect account</strong> をクリックして新規に追加します。
+   ![Build Hub ページ。左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンが強調表示されています](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
+1. <strong>CI provider</strong> ドロップダウンメニューを開きます。connected account 済みのものを選択するか、<strong>Connect account</strong> をクリックして新しく追加します。
 1. GitHub <strong>(GitHub App)</strong> を選択し、<strong>Continue to install</strong> をクリックします。
 
    ![SCR-20260320-mmwy.png](/img/_paligo/uuid-115c121e-082e-a3b6-6741-f53cdab5d89e.png)
 1. リソースオーナーとして、個人の GitHub アカウントを選択します。
 1. リポジトリのスコープを選択します。
 
-   - <strong>All repositories</strong>: アカウントが所有する現在および今後のすべてのリポジトリに適用されます。パブリックリポジトリ（読み取り専用）も含まれます。
-   - <strong>Only select repositories</strong>: 少なくとも1つのリポジトリを選択します。パブリックリポジトリ（読み取り専用）も含まれます。
+   - <strong>All repositories</strong>：アカウントが所有する現在および将来のすべてのリポジトリに適用されます。パブリックリポジトリ（読み取り専用）も含まれます。
+   - <strong>Only select repositories</strong>：少なくとも 1 つのリポジトリを選択します。パブリックリポジトリ（読み取り専用）も含まれます。
 
    ![SCR-20260320-nqmt.png](/img/_paligo/uuid-6186a9bb-4a81-f79c-3200-1e65de613b47.png)
 1. 一意の <strong>Pool name</strong> を設定します。作成後は変更できません。
 1. <strong>CI provider</strong> ドロップダウンメニューで connected account を選択します。
 1. <strong>Repository</strong> を選択します。
 
-   個人アカウントにはランナーグループがないため、ランナーグループの代わりに、ランナーはここで選択した単一のリポジトリに直接登録されます。このリストには、現在 GitHub App インストールがアクセスできるリポジトリのみが含まれます。インストールを「Only select repositories」に限定していて別のリポジトリをターゲットにしたい場合は、先に GitHub でインストールのリポジトリアクセスを更新してください。
+   個人アカウントにはランナーグループがないため、ランナーグループの代わりに、ここで選択した単一のリポジトリにランナーが直接登録されます。この一覧には、お使いの GitHub App のインストールが現在アクセスできるリポジトリのみが含まれます。インストールを「Only select repositories」にスコープしていて、別のリポジトリを対象にしたい場合は、先に GitHub でインストールのリポジトリアクセスを更新してください。
 
    完了したら、<strong>Next</strong> をクリックします。
 1. <strong>Image</strong> ドロップダウンメニューでイメージを選択します。
 
-   イメージは [stack reports ページ](https://bitrise.io/stacks) で確認できます。
+   イメージは[スタックレポートページ](https://bitrise.io/stacks)で確認できます。
 1. <strong>Machine type</strong> ドロップダウンメニューでマシンタイプを選択します。
 
-   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)をご覧ください。
-1. プールの <strong>Capacity</strong>（マシン数の上限）を設定します。選択したマシンタイプで利用可能な数までです。
+   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)を参照してください。
+1. プールの <strong>Capacity</strong> を設定します。選択したマシンタイプで利用可能な数を上限として、マシンの上限を設定します。
 
-   - <strong>Maximum</strong>: このプールが同時に実行する最大マシン数です。
-   - <strong>Minimum</strong>: このフィールドが workspace で利用可能な場合、これは GitHub App 接続でのみ表示されます。マシンを稼働し続けることで、次のビルドが即座に開始されます。作業がないときにゼロまでスケールダウンするには、0 のままにします。
+   - <strong>Maximum</strong>：このプールが同時に実行する最大マシン数。
+   - <strong>Minimum</strong>：お使いの workspace でこのフィールドが利用できる場合、GitHub App 接続でのみ表示されます。マシンを稼働させ続けることで、次のビルドがすぐに開始されます。処理がないときにゼロまでスケールダウンするには、0 のままにしてください。
 
    完了したら、<strong>Next</strong> をクリックします。
-1. GitHub のキャッシュバックエンドの代わりに Bitrise インフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
+1. GitHub のキャッシュバックエンドの代わりに Bitrise のインフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
 
-   これにより、キャッシュ操作が高速化されます。
-1. 必要に応じて、Workflow が実行される前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
+   これにより、キャッシュ操作が高速になります。
+1. 必要に応じて、Workflow の実行前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
 
-   ウォームアップスクリプトが不要な場合は、空のままにします。
+   ウォームアップスクリプトが不要な場合は、空のままにしてください。
 
-   :::important[ゼロ以外の終了コード]
+   :::important[Non-zero exit code]
 
-   ビルド開始の失敗を防ぐため、エラー発生時にスクリプトがゼロ以外の終了コードを返すようにしてください。
+   ビルド開始の失敗を防ぐため、エラーが発生した場合にスクリプトがゼロ以外の終了コードを返すようにしてください。
 
    :::
 
    完了したら、<strong>Next</strong> をクリックします。
-1. 必要に応じて、ワークフローでこのプールをターゲットにしやすくするための追加のラベルを追加します。
+1. 必要に応じて、ワークフローでこのプールを指定しやすくするために、ラベルを追加します。
 
-   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用し、これらは変更も削除もできません。これらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは [GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールをターゲットにする方法であるため、ワークフローファイル内の `runs-on` プロパティがここで設定したラベルと同じものを使用していることを確認してください。
+   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用します。これらは変更も削除もできません。それらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは、[GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールを指定する手段です。ワークフローファイルの `runs-on` プロパティに、ここで設定したものと同じラベルを必ず使用してください。
 1. <strong>Create pool</strong> をクリックします。
 
 </TabItem>
 <TabItem value="github-personal-access-token" label="Personal access token">
 
-:::important[Enterprise プラン限定]
+:::important[Enterprise plans only]
 
-パーソナルアクセストークン認証は、Enterprise プランでのみ利用できます。
+Personal access token による認証は、Enterprise プランでのみ利用できます。
 
 :::
 
 1. 左側のナビゲーションバーで <strong>Build Hub</strong> を選択します。
 1. <strong>Machine pool</strong> をクリックします。
 
-   ![左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンがハイライトされた Build Hub ページ](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
-1. <strong>CI provider</strong> ドロップダウンメニューを開きます。既存の connected account を選択するか、<strong>Connect account</strong> をクリックして新規に追加します。
+   ![Build Hub ページ。左側のナビゲーションバーの Build Hub 項目と Machine pool ボタンが強調表示されています](/img/bitrise-build-hub/2026-09-08-build-hub-select-machine-pool.png)
+1. <strong>CI provider</strong> ドロップダウンメニューを開きます。connected account 済みのものを選択するか、<strong>Connect account</strong> をクリックして新しく追加します。
 1. <strong>Connect account</strong> をクリックし、<strong>GitHub (PAT)</strong> を選択します。
 1. connection name と target scope URL を設定します。
 
-   ターゲットスコープの詳細については、こちらをご覧ください: [Target scope](/bitrise-build-hub/build-hub-for-github-actions/build-hub-for-github-actions-overview#target-scope)
+   ターゲットスコープの詳細については、[Target scope](/bitrise-build-hub/build-hub-for-github-actions/build-hub-for-github-actions-overview#target-scope)を参照してください。
 
    ![SCR-20260320-nsxn.png](/img/_paligo/uuid-22b5a6f5-fedb-0cc6-b685-1bb5406d1e12.png)
-1. <strong>Personal access token</strong> フィールドに GitHub パーソナルアクセストークンを入力し、<strong>Connect</strong> をクリックします。
+1. <strong>Personal access token</strong> フィールドに GitHub の personal access token を追加し、<strong>Connect</strong> をクリックします。
 1. 一意の <strong>Pool name</strong> を設定します。作成後は変更できません。
 1. <strong>CI provider</strong> ドロップダウンメニューで connected account を選択します。
 1. <strong>Runner group</strong> を追加します。
 
-   [ランナーグループ](https://docs.github.com/en/actions/concepts/runners/runner-groups) は GitHub でセキュリティ境界を作成し、どのリポジトリまたは組織がランナーにジョブをディスパッチできるかを制御します。グループが GitHub にまだ存在しない場合は、Bitrise が自動的に作成します。ランナーグループは、ワークフローでこの特定のプールをターゲットにするためには使用しません。代わりにラベルと `runs-on` プロパティを使用してください。
+   [ランナーグループ](https://docs.github.com/en/actions/concepts/runners/runner-groups)は、GitHub 内でセキュリティ境界を作成し、どのリポジトリまたは organization がランナーにジョブをディスパッチできるかを制御します。グループが GitHub にまだ存在しない場合は、Bitrise が自動的に作成します。ランナーグループは、ワークフロー内でこの特定のプールを指定する目的では使用されません。代わりにラベルと `runs-on` プロパティを使用してください。
 
    完了したら、<strong>Next</strong> をクリックします。
 1. <strong>Image</strong> ドロップダウンメニューでイメージを選択します。
 
-   イメージは [stack reports ページ](https://bitrise.io/stacks) で確認できます。
+   イメージは[スタックレポートページ](https://bitrise.io/stacks)で確認できます。
 1. <strong>Machine type</strong> ドロップダウンメニューでマシンタイプを選択します。
 
-   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)をご覧ください。
-1. プールの <strong>Capacity</strong>（マシン数の上限）を設定します。選択したマシンタイプで利用可能な数までです。
+   Bitrise マシンの詳細については、[Build machines](/bitrise-platform/infrastructure/build-machines/about-build-machines)を参照してください。
+1. プールの <strong>Capacity</strong> を設定します。選択したマシンタイプで利用可能な数を上限として、マシンの上限を設定します。
 
-   - <strong>Maximum</strong>: このプールが同時に実行する最大マシン数です。
-   - <strong>Minimum</strong>: このフィールドが workspace で利用可能な場合、これは GitHub App 接続でのみ表示されます。マシンを稼働し続けることで、次のビルドが即座に開始されます。作業がないときにゼロまでスケールダウンするには、0 のままにします。
+   - <strong>Maximum</strong>：このプールが同時に実行する最大マシン数。
+   - <strong>Minimum</strong>：お使いの workspace でこのフィールドが利用できる場合、マシンを稼働させ続けることで、次のビルドがすぐに開始されます。処理がないときにゼロまでスケールダウンするには、0 のままにしてください。
 
    完了したら、<strong>Next</strong> をクリックします。
-1. GitHub のキャッシュバックエンドの代わりに Bitrise インフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
+1. GitHub のキャッシュバックエンドの代わりに Bitrise のインフラストラクチャで GitHub Actions のキャッシュリクエストを処理したい場合は、<strong>Use Bitrise for GitHub Actions caching</strong> をオンにします。
 
-   これにより、キャッシュ操作が高速化されます。
-1. 必要に応じて、Workflow が実行される前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
+   これにより、キャッシュ操作が高速になります。
+1. 必要に応じて、Workflow の実行前にビルド環境をカスタマイズするウォームアップスクリプトを追加します。
 
-   ウォームアップスクリプトが不要な場合は、空のままにします。
+   ウォームアップスクリプトが不要な場合は、空のままにしてください。
 
-   :::important[ゼロ以外の終了コード]
+   :::important[Non-zero exit code]
 
-   ビルド開始の失敗を防ぐため、エラー発生時にスクリプトがゼロ以外の終了コードを返すようにしてください。
+   ビルド開始の失敗を防ぐため、エラーが発生した場合にスクリプトがゼロ以外の終了コードを返すようにしてください。
 
    :::
 
    完了したら、<strong>Next</strong> をクリックします。
-1. 必要に応じて、ワークフローでこのプールをターゲットにしやすくするための追加のラベルを追加します。
+1. 必要に応じて、ワークフローでこのプールを指定しやすくするために、ラベルを追加します。
 
-   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用し、これらは変更も削除もできません。これらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは [GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールをターゲットにする方法であるため、ワークフローファイル内の `runs-on` プロパティがここで設定したラベルと同じものを使用していることを確認してください。
+   Bitrise は常にデフォルトのラベルセット（pool name、イメージ、マシンタイプ）を適用します。これらは変更も削除もできません。それらに加えて独自のラベルを追加できます。ラベルはキーと値のペアですが、必須なのはキーのみです。ラベルは、[GitHub Actions の設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)がこのプールを指定する手段です。ワークフローファイルの `runs-on` プロパティに、ここで設定したものと同じラベルを必ず使用してください。
 1. <strong>Create pool</strong> をクリックします。
 
 </TabItem>
@@ -225,7 +225,7 @@ Enterprise プランの場合、この手順は任意です。GitHub App を使�
 
 GitHub パーソナルアクセストークンを使用して、Build Hub を GitHub Actions に対して認証できます。ニーズに応じて、クラシックアクセストークンまたはきめ細かいアクセストークンのいずれかを使用できます。認証の仕組みについて詳しくは、[Authentication for Build Hub](/bitrise-build-hub/build-hub-for-github-actions/build-hub-for-github-actions-overview#authentication) を参照してください。
 
-GitHub でトークンを作成するには:
+GitHub でトークンを作成するには：
 
 <Tabs>
 <TabItem value="fine-grained" label="Fine-grained" default>
@@ -254,9 +254,9 @@ GitHub でトークンを作成するには:
 1. スコープの選択に進むまで、[こちらで説明されている手順](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic) に従います。
 1. 適切なスコープを選択します。これはマシンプールに必要なターゲットスコープによって異なります。
 
-   - GitHub Cloud organization (`https://github.com/<org>`) および GHE organization (`https://<hostname>/<org>`): <strong>org:admin</strong>
-   - GitHub Enterprise (GHE) Cloud (`https://github.com/enterprises/<enterprise>`) および GHE Server (`https://<hostname>/enterprises/<enterprise>`): <strong>manage_runners:enterprise</strong>。
-   - GitHub Cloud repository (`https://github.com/<owner>/<repo>`) および GHE repository (`https://<hostname>/<owner>/<repo>`): <strong>workflow</strong>。
+   - GitHub Cloud organization（`https://github.com/<org>`）および GHE organization（`https://<hostname>/<org>`）： <strong>org:admin</strong>
+   - GitHub Enterprise (GHE) Cloud（`https://github.com/enterprises/<enterprise>`）および GHE Server（`https://<hostname>/enterprises/<enterprise>`）：<strong>manage_runners:enterprise</strong>。
+   - GitHub Cloud repository（`https://github.com/<owner>/<repo>`）および GHE repository（`https://<hostname>/<owner>/<repo>`）：<strong>workflow</strong>。
 1. <strong>Generate token</strong> をクリックします。
 1. パーソナルアクセストークンをコピーします。これは二度と表示されませんが、[マシンプールの作成](#creating-a-machine-pool) 時に必要になります。
 

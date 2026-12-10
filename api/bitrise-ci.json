@@ -2869,6 +2869,142 @@
         }
       }
     },
+    "/apps/{app-slug}/builds/{build-slug}/test-cases": {
+      "get": {
+        "security": [
+          {
+            "PersonalAccessToken": []
+          }
+        ],
+        "description": "List the test cases a finished build reported as one flat list, sorted and limited across all test suites, with their status, duration and failure message. Use it to answer questions like \"the 20 slowest tests\" or \"every flaky test\" in one call; `/test-results` returns the same test cases nested in their test suites. Requires a plan that includes test reports.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "builds"
+        ],
+        "summary": "List the test cases of a build",
+        "operationId": "build-test-cases",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "App slug",
+            "name": "app-slug",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Build slug",
+            "name": "build-slug",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "passed",
+                "failed",
+                "skipped",
+                "error"
+              ],
+              "type": "string"
+            },
+            "collectionFormat": "multi",
+            "description": "Test case statuses to keep, e.g. `status=failed\u0026status=error` for every test that needs fixing (a comma-separated list also works). A test that failed and then passed on a retry has status `passed` and `flaky` true.",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Only return test cases under the test suite with this exact name, at any nesting level.",
+            "name": "suite",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Only return test cases with this exact class name.",
+            "name": "class_name",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "Only return test cases that are (true) or are not (false) flaky in this build. A test case is flaky when its runs ended with different statuses.",
+            "name": "flaky",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "duration",
+              "name",
+              "status"
+            ],
+            "type": "string",
+            "description": "Sort the test cases. `name` sorts on the class name and the test name, ignoring case. Ascending `status` lists `error`, `failed`, `skipped`, then `passed`. Ties keep the order of the test report in either direction.",
+            "name": "sort_by",
+            "in": "query"
+          },
+          {
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string",
+            "default": "asc",
+            "description": "Direction of `sort_by`. Only valid together with `sort_by`.",
+            "name": "sort_order",
+            "in": "query"
+          },
+          {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of test cases to return, the first ones in `sort_by` order (test report order without `sort_by`).",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/service.dto.BuildTestCasesRespModel"
+            }
+          },
+          "400": {
+            "description": "Bad request - the build is not finished yet, or a filter value is invalid",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
+          "401": {
+            "description": "Unauthorized - no valid personal access token or workspace API token",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
+          "403": {
+            "description": "Forbidden - the plan of the workspace does not include test reports",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
+          "404": {
+            "description": "Not found - build does not exist, or user is not authorized",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          },
+          "502": {
+            "description": "Bad gateway - the test results could not be fetched, try again later",
+            "schema": {
+              "$ref": "#/definitions/service.ProxyErrorRespModel"
+            }
+          }
+        }
+      }
+    },
     "/apps/{app-slug}/builds/{build-slug}/test-results": {
       "get": {
         "security": [
@@ -2941,7 +3077,7 @@
               "status"
             ],
             "type": "string",
-            "description": "Sort the test cases within each test suite. Ascending `status` lists `error`, `failed`, `skipped`, then `passed`.",
+            "description": "Sort the test cases within each test suite, and the test suites at each level by the first test case they contain after filtering; test suites without matching test cases come last. `name` sorts on the class name and the test name, ignoring case. Ascending `status` lists `error`, `failed`, `skipped`, then `passed`. Ties keep the order of the test report in either direction.",
             "name": "sort_by",
             "in": "query"
           },
@@ -2960,7 +3096,7 @@
             "maximum": 1000,
             "minimum": 1,
             "type": "integer",
-            "description": "Maximum number of test cases to return, counted in response order across all test suites.",
+            "description": "Maximum number of test cases to return. Keeps the ones that come first across all test suites in `sort_by` order, or in test report order without `sort_by`; these are the test cases `/test-cases` returns with the same parameters.",
             "name": "limit",
             "in": "query"
           }
@@ -9534,6 +9670,86 @@
         }
       }
     },
+    "service.dto.BuildTestCase": {
+      "type": "object",
+      "properties": {
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/service.dto.TestAttachment"
+          }
+        },
+        "class_name": {
+          "type": "string"
+        },
+        "duration_in_ms": {
+          "type": "integer"
+        },
+        "flaky": {
+          "description": "Whether the test case is flaky",
+          "type": "boolean"
+        },
+        "message": {
+          "description": "Failure or error message of the test case",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/service.dto.TestProperty"
+          }
+        },
+        "runs": {
+          "description": "Individual runs of the test case when it was retried",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/service.dto.TestRun"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "skipped",
+            "error"
+          ]
+        },
+        "suite_path": {
+          "description": "Names of the test suites the test case is nested in within this build's test report, outermost first",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_case_identifier": {
+          "description": "The identifier the test report gives the test case (its `test-identifier` property), if any",
+          "type": "string",
+          "x-nullable": true
+        },
+        "test_suites": {
+          "description": "Names of the test suites the test case originally belonged to. Pass them as `test_suite_name`, together with `test_case_identifier`, to quarantine the test case through `/apps/{app-slug}/quarantined-tests`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "service.dto.BuildTestCasesRespModel": {
+      "type": "object",
+      "properties": {
+        "test_cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/service.dto.BuildTestCase"
+          }
+        }
+      }
+    },
     "service.dto.BuildTestResultsRespModel": {
       "type": "object",
       "properties": {
@@ -12650,6 +12866,14 @@
         },
         "name": {
           "type": "string"
+        },
+        "should_always_run": {
+          "description": "The should_always_run value of the workflow in the pipeline's bitrise.yml. Defaults to \"off\" when not set.\nPipelines started before this value was recorded also report \"off\".",
+          "type": "string",
+          "enum": [
+            "off",
+            "workflow"
+          ]
         },
         "startFailureReason": {
           "type": "string"

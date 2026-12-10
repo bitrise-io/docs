@@ -14,7 +14,7 @@ Bitrise for Jira アプリは、Bitrise のビルドおよびパイプライン�
 
 :::important[Jira Cloud のみ]
 
-Bitrise for Jira アプリは Jira Cloud にのみ対応しており、セルフホスト型の Jira(Jira Data Center や Jira Server)はサポートしていません。
+Bitrise for Jira アプリは Jira Cloud にのみ対応しており、セルフホスト型の Jira（Jira Data Center や Jira Server）はサポートしていません。
 
 :::
 
@@ -30,7 +30,7 @@ Bitrise for Jira アプリは Jira Cloud にのみ対応しており、セルフ
 
 :::important[課題キーが必要]
 
-ビルド情報が Jira の課題に表示されるのは、課題キー(例: `PROJ-123`)が次のいずれかに含まれている場合のみです。
+ビルド情報が Jira の課題に表示されるのは、課題キー(例： `PROJ-123`)が次のいずれかに含まれている場合のみです。
 
 - branch name
 - Git タグ
@@ -43,7 +43,7 @@ Bitrise for Jira アプリは Jira Cloud にのみ対応しており、セルフ
 アプリのセットアップには2つの側面があります。
 
 - <strong>Jira 側</strong>: Jira 管理者がアプリをインストールし、接続を完了します。
-- <strong>Bitrise側</strong>: トークンを作成でき、該当する<GlossTerm baseform="project">プロジェクト</GlossTerm>に対して Platform Engineer(または Admin)権限を持つユーザーが、接続するプロジェクトを決定します。この権限レベルが必要な理由については、[トークンの作成](#creating-a-token)を参照してください。
+- <strong>Bitrise側</strong>: トークンを作成でき、該当する<GlossTerm baseform="project">プロジェクト</GlossTerm>に対して Platform Engineer（または Admin）権限を持つユーザーが、接続するプロジェクトを決定します。この権限レベルが必要な理由については、[トークンの作成](#creating-a-token)を参照してください。
 
 このページでは、両方の側の作業を最初から最後まで説明します。各セクションには担当者が明記されています。
 
@@ -72,29 +72,29 @@ Jira 管理者でない場合は、<strong>Request to install</strong>を使用�
 
 ## トークンの作成 {#creating-a-token}
 
-このアプリは、APIトークン(workspace APIトークンまたは Personal access token のいずれか)を使用してBitriseに対して認証を行います。誰がトークンを作成できるか、どのようなアクセス権が必要かは、トークンの種類によって異なります。
+アプリはBitriseに対して、APIトークンで認証します。トークンには、workspace APIトークンまたはPersonal access tokenを使用できます。作成できるユーザーと必要なアクセス権は、トークンの種類によって異なります：
 
-| | Workspace API token | Personal access token |
+| | Workspace APIトークン | Personal access token |
 |---|---|---|
 | 所有者 | workspace | 個々のユーザー |
-| スコープ | 単一のworkspace。特定のプロジェクトに限定することも可能 | ユーザーがアクセスできる、すべてのworkspacesにわたるすべてのリソース |
-| 作成者 | workspaceの所有者、または Manager workspaceロールを持つメンバー | 任意のユーザー(自分のアカウント用) |
-| 各接続プロジェクトで必要な権限 | トークンのBitrise CIプロダクトアクセスロールとして Platform Engineer | トークン所有者自身のプロジェクトロールとして Platform Engineer(またはそれ以上) |
-| メンバーの離脱後も維持されるか | はい | いいえ — ユーザーがアクセス権を失うと接続が切断されます |
-| 推奨用途 | ほとんどのセットアップ | 複数のWorkspaceにまたがるアプリの接続 |
+| スコープ | 単一のworkspace。特定のプロジェクトに限定可能 | ユーザーがアクセスできるすべてのもの（すべてのworkspacesにまたがる） |
+| 作成できるユーザー | workspaceのオーナー、またはManager workspaceロールを持つメンバー | 任意のユーザー（自分のアカウント用） |
+| 接続する各プロジェクトで必要なもの | トークンのBitrise CIプロダクトアクセスロールとしてPlatform Engineer | トークン所有者自身のプロジェクトロールとしてPlatform Engineer（またはそれ以上） |
+| メンバーが退職しても有効か | はい | いいえ（ユーザーがアクセス権を失うと接続が切れます） |
+| 推奨される用途 | ほとんどの構成 | 複数のworkspaceにまたがるアプリを接続する場合 |
 
 :::tip[推奨事項]
 
-Workspace APIトークンを使用してください。個人ではなくWorkspaceに紐づいており、アプリに接続したいBitrise projectだけにスコープを限定でき、チームメンバーが離脱しても接続が切れません。複数のWorkspaceにまたがるプロジェクトを接続する必要がある場合にのみ、Personal access token を選択してください。
+workspace APIトークンを使用してください。人ではなくworkspaceに紐づけられ、アプリに接続したいBitrise projectのみにスコープを限定でき、誰かがチームを離れても機能し続けます。複数のworkspaceのプロジェクトを接続する必要がある場合にのみ、Personal access tokenを選択してください。
 
 :::
 
-:::note[Platform Engineer が必要な理由]
+:::note[Platform Engineerが必要な理由]
 
-接続された各プロジェクトで、このアプリはアウトゴーイングウェブフックを登録し(`change_settings`権限が必要)、ビルドの再実行や中止を行います(`run_builds`が必要)。Platform Engineer は、この両方をカバーする最低限のBitrise CIロールです。Admin や Owner でも問題ありませんが、Developer や Tester/QA では権限が不足しています。
+接続された各プロジェクトで、アプリはアウトゴーイングWebhookを登録し（`change_settings`権限が必要）、ビルドの再実行または中止を行います（`run_builds`が必要）。Platform Engineerは、その両方をカバーする最も低いBitrise CIロールです。AdminとOwnerでも動作しますが、DeveloperとTester/QAではアクセス権が不足します。
 
-- Personal access token の場合、これはトークン所有者自身のプロジェクトにおけるロールです。
-- Workspace APIトークンの場合、これはトークンに設定するBitrise CIプロダクトアクセスロールです。Workspaceロール(Viewer、Contributor、Manager)は別物で、トークンを管理できる人を制御するだけであり、接続されたプロジェクトでアプリが実行できる操作には関係しません。
+- Personal access tokenの場合、これはプロジェクトにおけるトークン所有者自身のロールです。
+- workspace APIトークンの場合、これはトークンに設定するBitrise CIプロダクトアクセスロールです。workspaceロール（Viewer、Contributor、Manager）は別のもので、トークンを管理できるユーザーのみを制御し、アプリが接続されたプロジェクトで実行できる操作は制御しません。
 
 :::
 
@@ -103,30 +103,31 @@ Workspace APIトークンを使用してください。個人ではなくWorkspa
 
 1. <Partial_OpeningTheWorkspaceSettingsPage />
 1. 左側で<strong>Security</strong>を選択します。
-1. <strong>Create token</strong>をクリックし、次の設定で[Workspace APIトークンの作成](/bitrise-platform/workspaces/workspace-api-token)の手順に従います:
+1. <strong>API tokens</strong>タブを選択します。
+1. <strong>Create token</strong>をクリックし、[Workspace APIトークンの作成](/bitrise-platform/workspaces/workspace-api-token)に従って、次の設定を行います：
 
-   - <strong>Workspace role</strong>を<strong>Manager</strong>に設定します(これはトークンを管理できる人を制御するものであり、アプリが実行できる操作を制御するものではありません)。
-   - <strong>Configure access to products</strong>で<strong>Bitrise CI</strong>を有効にし、ロールを<strong>Platform Engineer</strong>に設定します。これが、接続されたプロジェクトでアプリが実際に使用するアクセス権です。
+   - <strong>Workspace role</strong>を<strong>Manager</strong>に設定します（トークンを管理できるユーザーを制御するもので、アプリが実行できる操作は制御しません）。
+   - <strong>Configure access to products</strong>で、<strong>Bitrise CI</strong>をオンにしてロールを<strong>Platform Engineer</strong>に設定します。これは、アプリが接続されたプロジェクトで実際に使用するアクセス権です。
    - トークンをすべてのプロジェクトに適用するか、選択したプロジェクトのみに適用するかを選択します。
 
 </TabItem>
 <TabItem value="personal-access-token" label="Personal access token">
 
-1. [Personal access token の作成](/bitrise-platform/accounts/personal-access-tokens)。
-1. 接続したいすべてのプロジェクトで、自分のアカウントが少なくとも Platform Engineer ロールを持っていることを確認します。
+1. [personal access tokenを作成します](/bitrise-platform/accounts/personal-access-tokens)。
+1. 接続するすべてのプロジェクトで、ご自身のアカウントに少なくともPlatform Engineerロールがあることを確認してください。
 
 </TabItem>
 </Tabs>
 
-:::important[トークンを保存する]
+:::important[トークンの保存]
 
-トークンの値を確認できるのは、作成した瞬間のみです。<strong>Save token</strong>の手順を離れる前に、値をコピーして安全な場所に保管してください。
+トークンの値を確認できるのは、作成時のみです。<strong>Save token</strong>ステップを離れる前に、コピーして安全に保管してください。
 
 :::
 
 :::tip
 
-トークンを無期限に設定することもできます。有効期限を設定した場合、トークンの有効期限が切れると Jira との接続が機能しなくなります。詳細は[接続の維持](#maintaining-the-connection)を参照してください。
+トークンを無期限に設定できます。有効期限を設定すると、トークンの期限切れ時にJira連携が機能しなくなります。詳しくは、[接続の維持](#maintaining-the-connection)を参照してください。
 
 :::
 
@@ -134,9 +135,9 @@ Workspace APIトークンを使用してください。個人ではなくWorkspa
 
 Bitrise projectを Jira に接続するには、APIトークンと、接続したいプロジェクトの一覧が必要です。接続は Jira 側で完了するため、その部分は Jira 管理者が実施する必要があります。
 
-1. <strong>Bitriseで:</strong> Jira に更新を送信するBitrise projectを決めます。特定のプロジェクトの一覧を作成するか、すべてを接続することにします。
+1. <strong>Bitriseで：</strong> Jira に更新を送信するBitrise projectを決めます。特定のプロジェクトの一覧を作成するか、すべてを接続することにします。
 1. APIトークンとプロジェクトの一覧を、パスワードマネージャーやシークレット管理ツールなどの安全な経路で Jira 管理者に共有します。プレーンなメールやチャットでは共有しないでください。
-1. <strong>Jira で:</strong> <strong>Apps > Manage your apps > Bitrise for Jira</strong> に移動し、設定ページを開きます。
+1. <strong>Jira で：</strong> <strong>Apps > Manage your apps > Bitrise for Jira</strong> に移動し、設定ページを開きます。
 1. <strong>Bitrise API token</strong> で、受け取ったトークンを貼り付け、<strong>Save</strong> をクリックします。
 1. <strong>Connected Bitrise project</strong> で、共有されたプロジェクトを選択し、<strong>Save</strong> をクリックします。
 
@@ -179,15 +180,15 @@ Bitrise projectを Jira に接続するには、APIトークンと、接続し�
 
 ## 接続の維持 {#maintaining-the-connection}
 
-- <strong>Tokenの有効期限切れまたは変更:</strong> APIトークンの有効期限が切れた場合、再生成された場合、または置き換えられた場合、接続は機能しなくなります。アプリの設定ページでトークンを更新し、接続済みのプロジェクトを再確認してください。
+- <strong>Tokenの有効期限切れまたは変更：</strong> APIトークンの有効期限が切れた場合、再生成された場合、または置き換えられた場合、接続は機能しなくなります。アプリの設定ページでトークンを更新し、接続済みのプロジェクトを再確認してください。
 - <strong>New Bitrise project:</strong> Bitriseで Jira に表示したい新しいプロジェクトを追加した場合は、アプリの設定ページに戻り、<strong>Connected Bitrise project</strong> の下に追加してください。
 
 ## トラブルシューティング {#troubleshooting}
 
-- <strong>課題にbuild statusが表示されない:</strong> 課題キーがbranch name、Git タグ、プルリクエストのタイトル、pull request description、またはコミットメッセージに含まれていることを確認してください。次に、トークンがまだ有効であること、および該当するプロジェクトが <strong>Connected Bitrise project</strong> で選択されていることを確認してください。
-- <strong>1 つの Jira プロジェクトの課題でBitrise buildセクションが表示されない:</strong> Jira 管理者がセクションを特定のプロジェクトに限定している可能性があります。アプリの設定ページで <strong>Connected Jira projects</strong> を確認し、プロジェクトを追加するか、選択を解除してすべての場所に表示してください。[Bitrise buildセクションを特定の Jira プロジェクトに限定する](#limiting-the-bitrise-builds-section-to-specific-jira-projects)を参照してください。
-- <strong>プロジェクトが一覧に表示されない:</strong> トークンがそのプロジェクトにアクセスできません。トークン(Personal access token の場合は、その所有者のプロジェクトロール)にそのプロジェクトが含まれていることを確認するか、トークンを作成した人に更新を依頼してください。
-- <strong>以前は表示されていたBuild statusが表示されなくなる:</strong> 通常の原因は、接続済みプロジェクトのアウトゴーイング Webhook で、誰かが <strong>Attach Bitrise OIDC token</strong> のチェックを外したことです(Bitrise)。アプリの Jira 設定ページの <strong>Activity</strong> セクションで、拒否された配信がないか確認してください。
+- <strong>課題にbuild statusが表示されない：</strong> 課題キーがbranch name、Git タグ、プルリクエストのタイトル、pull request description、またはコミットメッセージに含まれていることを確認してください。次に、トークンがまだ有効であること、および該当するプロジェクトが <strong>Connected Bitrise project</strong> で選択されていることを確認してください。
+- <strong>1 つの Jira プロジェクトの課題でBitrise buildセクションが表示されない：</strong> Jira 管理者がセクションを特定のプロジェクトに限定している可能性があります。アプリの設定ページで <strong>Connected Jira projects</strong> を確認し、プロジェクトを追加するか、選択を解除してすべての場所に表示してください。[Bitrise buildセクションを特定の Jira プロジェクトに限定する](#limiting-the-bitrise-builds-section-to-specific-jira-projects)を参照してください。
+- <strong>プロジェクトが一覧に表示されない：</strong> トークンがそのプロジェクトにアクセスできません。トークン（Personal access token の場合は、その所有者のプロジェクトロール）にそのプロジェクトが含まれていることを確認するか、トークンを作成した人に更新を依頼してください。
+- <strong>以前は表示されていたBuild statusが表示されなくなる：</strong> 通常の原因は、接続済みプロジェクトのアウトゴーイング Webhook で、誰かが <strong>Attach Bitrise OIDC token</strong> のチェックを外したことです(Bitrise)。アプリの Jira 設定ページの <strong>Activity</strong> セクションで、拒否された配信がないか確認してください。
 
 ## 関連ページ {#related-pages}
 
