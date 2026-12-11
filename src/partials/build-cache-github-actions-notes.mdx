@@ -21,3 +21,14 @@ When a workflow run is triggered from a fork, GitHub does not give the run acces
 That is a different job from the Bitrise Build Cache, which reuses the **outputs** of the build itself: compiled classes, compiled sources and task results. The two work well together, so keep caching your dependencies.
 
 What you should not do is put build outputs into the dependency cache. If, for example, `actions/cache` restores Gradle's local build cache directory (`~/.gradle/caches/build-cache-1`), the restored local copy serves the results that the Bitrise Build Cache would have served, and your remote cache hit rate drops to near zero. Cache the dependency directories, not the build output directories.
+
+### Pin the CLI version
+
+The install command always fetches the latest release of the Bitrise Build Cache CLI, so a new release reaches your jobs without any change to your workflow. To keep your builds reproducible and upgrade on your own schedule, add a release tag as the last argument of the install command. For example:
+
+```yaml
+- name: Install the Bitrise Build Cache CLI
+  run: curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b /tmp/bin -d v3.15.0
+```
+
+Find the available tags on the [CLI releases page](https://github.com/bitrise-io/bitrise-build-cache-cli/releases). Make sure the version you pin is at least the minimum your authentication method needs, such as v3.15.0 for OIDC. Update the tag when you want to upgrade.
