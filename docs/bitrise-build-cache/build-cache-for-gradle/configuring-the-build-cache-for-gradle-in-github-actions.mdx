@@ -47,7 +47,9 @@ You can also set this up with an AI coding agent instead of following the steps 
 ## Example workflow
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+The job authenticates with OpenID Connect (OIDC), so there is no token to store. Bitrise shows the workspace slug and the trust policy ID when you add a new Build Cache connection. Neither value is sensitive. For more information, see [Authentication](#authentication).
 
 ```yaml
 name: build
@@ -57,9 +59,12 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     env:
-      BITRISE_BUILD_CACHE_AUTH_TOKEN: ${{ secrets.BITRISE_BUILD_CACHE_AUTH_TOKEN }}
-      BITRISE_BUILD_CACHE_WORKSPACE_ID: ${{ vars.BITRISE_BUILD_CACHE_WORKSPACE_ID }}
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
     steps:
       - uses: actions/checkout@v4
 
@@ -79,9 +84,7 @@ jobs:
 ```
 
 </TabItem>
-<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC">
-
-The job authenticates with OpenID Connect (OIDC), so there is no token to store. Bitrise shows the workspace slug and the trust policy ID when you add a new Build Cache connection. Neither value is sensitive. For more information, see [Authentication](#authentication).
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build
@@ -91,12 +94,9 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
     env:
-      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
-      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+      BITRISE_BUILD_CACHE_AUTH_TOKEN: ${{ secrets.BITRISE_BUILD_CACHE_AUTH_TOKEN }}
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: ${{ vars.BITRISE_BUILD_CACHE_WORKSPACE_ID }}
     steps:
       - uses: actions/checkout@v4
 
