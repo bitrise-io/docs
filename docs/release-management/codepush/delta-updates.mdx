@@ -28,12 +28,14 @@ A delta update package only contains the changes between the version already ins
 
 CodePush computes delta updates between your package versions automatically. Delta updates are smaller, so the client SDK downloads and installs them faster. They also reduce your data transfer costs.
 
-File-level diffing is enabled by default and works across all popular CodePush SDK implementations. The [Bitrise CodePush SDK](https://github.com/bitrise-io/react-native-code-push) supports the more efficient binary diffing starting with version 10.6.1.
+File-level diffing is enabled by default and works across all popular CodePush SDK implementations. The more efficient binary diffing needs [Bitrise CodePush SDK](https://github.com/bitrise-io/react-native-code-push) 10.9.0 or newer and requires no additional configuration.
 
-Binary diffing is currently opt-in. To enable it, set `CodePushEnableDeltaUpdates` to `true` in your app configuration:
+### Configuration
+
+To turn off binary diffing, set `CodePushEnableDeltaUpdates` to `false` in your app configuration. Devices then receive file-level deltas only.
 
 <Tabs>
-  <TabItem value="expo-cng" label="Expo CNG">
+  <TabItem value="expo-cng" label="Expo CNG" default>
     When using Expo's [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) feature, add the following keys to your `app.json` file. For the full configuration, see [Configuring CodePush for Expo apps](/release-management/codepush/configuring-your-app-for-codepush#configuring-codepush-for-expo-apps).
 
     ```diff
@@ -43,12 +45,12 @@ Binary diffing is currently opt-in. To enable it, set `CodePushEnableDeltaUpdate
       "ios": {
         "CodePushDeploymentKey": "...",
         "CodePushServerURL": "https://<workspace-slug>.codepush.bitrise.io",
-    +   "CodePushEnableDeltaUpdates": true
+    +   "CodePushEnableDeltaUpdates": false
       },
       "android": {
         "CodePushDeploymentKey": "...",
         "CodePushServerURL": "https://<workspace-slug>.codepush.bitrise.io",
-    +   "CodePushEnableDeltaUpdates": true
+    +   "CodePushEnableDeltaUpdates": false
       }
     }
     ]
@@ -58,13 +60,13 @@ Binary diffing is currently opt-in. To enable it, set `CodePushEnableDeltaUpdate
     Add the following key to your `Info.plist`:
     ```xml
     <key>CodePushEnableDeltaUpdates</key>
-    <true/>
+    <false/>
     ```
   </TabItem>
   <TabItem value="android" label="Android">
     Add the following to `res/values/strings.xml`:
     ```xml
-    <bool name="CodePushEnableDeltaUpdates">true</bool>
+    <bool name="CodePushEnableDeltaUpdates">false</bool>
     ```
   </TabItem>
 </Tabs>
