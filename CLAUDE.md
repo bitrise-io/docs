@@ -24,7 +24,7 @@ See [README.md](./README.md#run-the-docs-locally) — it has the full step-by-st
 | `static/llms.txt` | Hand-curated index of the docs for AI agents (#114). `docusaurus-plugin-llms` generates `llms-full.txt` and per-page `.md` mirrors, but not the root `llms.txt` — that file is maintained by hand. `bitrise.io/llms.txt`, kept in [bitrise-io/llms-txt](https://github.com/bitrise-io/llms-txt), points its documentation section here rather than repeating it, so this file is the developer surface an agent reaches from the marketing site. | Adding a product area or major section; renaming or moving a page listed in it. |
 | `src/pages/index.tsx` | The portal landing page (`/`). | Changing the homepage cards/links. |
 | `src/components/GlossTerm/` | Tooltip glossary component. | Almost never. |
-| `migration/` | Paligo→Markdown converter + supporting JSON (URL map, partial index, glossary, nav labels). | Re-running the full migration only. |
+| `migration/` | Supporting JSON the build reads (partial index, glossary), plus legacy data from the Paligo migration (URL map, nav labels). | Adding a glossary term or registering a partial. |
 | `docusaurus.config.ts` | Site config + `markdown.preprocessor` (escapes JSX-looking text, expands list-context partials). | Changing site-wide config, navbar, footer, integrations. |
 | `redirects.json` | Cloudflare redirect rules. Live URLs are the source of truth. | Anytime a page slug changes. |
 | `src/css/custom.css` | Brand colors and Docusaurus IFM overrides. | Visual changes. |
@@ -567,7 +567,7 @@ If you discover a new convention or pitfall while editing, **add it here** so th
 
 ## Validating links before a change
 
-Before proposing any docs edit (new page, moved page, changed slug, or reworded heading), run the source-level checker on the files you touched and fix anything it flags. This catches broken internal links and missing `#anchor` targets at authoring time — before the PR — rather than relying on the build-time `onBrokenLinks` warning or the post-build `link_analyzer.js`.
+Before proposing any docs edit (new page, moved page, changed slug, or reworded heading), run the source-level checker on the files you touched and fix anything it flags. This catches broken internal links and missing `#anchor` targets at authoring time — before the PR — rather than relying on the build-time `onBrokenLinks` warning.
 
 Run `node scripts/check-links-source.js docs/path/to/edited-page.mdx` to check specific files, or `node scripts/check-links-source.js` with no arguments to scan the whole `docs/` tree. Exit code is non-zero if any internal link points to a missing page or any `#anchor` points to a heading that doesn't exist on the target page. It follows `@site/src/partials/*.mdx` imports and understands OpenAPI-generated `.api.mdx` / `.info.mdx` routes, so those aren't false positives. Don't hand over a page with unresolved cross-references.
 

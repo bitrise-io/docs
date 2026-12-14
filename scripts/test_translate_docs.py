@@ -3,7 +3,7 @@
 end-to-end run of main() with only the model call faked, so the real masking,
 verification, heading-id, import-rewriting and routing code all executes.
 
-Plain stdlib unittest, like test_prune_see_also.py. No network, no API key.
+Plain stdlib unittest. No network, no API key.
 
 Usage:
     python3 scripts/test_translate_docs.py
