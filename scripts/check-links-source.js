@@ -6,8 +6,8 @@
  * (e.g. `/bitrise-ci/foo`, no locale prefix — see strip_en_prefix.py) (and any
  * `#anchor` on it) written in a `.md` / `.mdx` file points at a real page and
  * a real heading. Meant to run at authoring time — before a change reaches a
- * PR — as a complement to the build-time checks (`onBrokenLinks` in
- * docusaurus.config.ts) and the HTML-level `link_analyzer.js`.
+ * PR — as a complement to the build-time check (`onBrokenLinks` in
+ * docusaurus.config.ts).
  *
  * Usage:
  *   node scripts/check-links-source.js                 # scan every page under docs/,

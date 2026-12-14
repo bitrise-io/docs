@@ -1,9 +1,8 @@
 name: Regenerate See also links
 
 # Full re-embed of the "See also" relatedness graph (scripts/generate_see_also.py).
-# Unlike prune-see-also.yml (cheap, runs on every relevant PR), this installs
-# sentence-transformers/torch and re-embeds the whole docs corpus -- real
-# cost, so it's gated to run only when enough has actually changed.
+# This installs sentence-transformers/torch and re-embeds the whole docs corpus
+# -- real cost, so it's gated to run only when enough has actually changed.
 #
 # The gate job is dependency-free and cheap: it counts docs files
 # changed since the last regeneration (scripts/see_also_sync_state.json's
@@ -14,9 +13,8 @@ name: Regenerate See also links
 # regenerations even in a slow stretch -- deliberately erring towards fewer,
 # cheaper runs. Staleness in between is safe, not just tolerated: a stale or
 # removed id is silently dropped at render time (src/components/SeeAlso),
-# and prune-see-also.yml already keeps deletions/renames from ever showing a
-# dead link. This job exists purely to keep relatedness itself fresh, not to
-# prevent breakage.
+# so deletions/renames never show as a dead link. This job exists purely to
+# keep relatedness itself fresh, not to prevent breakage.
 on:
   schedule:
     - cron: '0 7 * * *' # 07:00 UTC daily -- the gate below decides if anything actually runs
