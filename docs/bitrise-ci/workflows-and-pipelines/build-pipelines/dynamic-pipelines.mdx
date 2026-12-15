@@ -12,7 +12,7 @@ import GlossTerm from '@site/src/components/GlossTerm';
 {/* Written for general availability. Don't merge before:
 - the `enable-dynamic-pipelines` feature flag (off by default on master; Jira CI-6750) is on for every workspace. Until then the Step fails with "Dynamic pipelines are not enabled for this workspace." (HTTP 403);
 - the Step is published to the Bitrise Step Library as `extend-pipeline-with-dynamic-config` (repository bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config, prepared locally, not pushed; first version not decided, `@1` assumed below), and the generator detection rename (Pipeline Service and Workflow Editor branches `ci-6637-rename-generator-step`) is on master. On master today the generator is still detected by the step ID `extend-pipeline`, so the YAML below only works once both ship.
-The three screenshots (static/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-*.png) come from Pipeline build #65 of the `dynamic-pipeline` project in the internal Mando workspace. That project uses the prototype Step, `git::https://github.com/bitrise-silver/steps-extend-pipeline.git@main`, titled "Extend Pipeline": the Step log screenshot shows that title and Step ID. Recapture all three from a run that uses `extend-pipeline-with-dynamic-config` once the rename ships (after it, the Workflow Editor no longer recognizes the prototype as a generator, so its Dynamic workflows node goes away). The username of the person who started the build is blurred in the build screenshot. */}
+The three screenshots (static/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-*.png) come from Pipeline build #65 of the `dynamic-pipeline` project in the internal Mando workspace. That project uses the prototype Step, `git::https://github.com/bitrise-silver/steps-extend-pipeline.git@main`, titled "Extend Pipeline". The Step log screenshot shows only the log output, without the Step title, Step ID or version, and its input names come from the prototype. Recapture all three from a run that uses `extend-pipeline-with-dynamic-config` once the rename ships (after it, the Workflow Editor no longer recognizes the prototype as a generator, so its Dynamic workflows node goes away). The screenshots use the light theme and are cropped to the page content: the top bar (user avatar) and the left icon rail (workspace avatar) are cut off. The username of the person who started the build is blurred in the build screenshot. */}
 
 With Dynamic Pipelines, a running <GlossTerm baseform="pipeline">Pipeline</GlossTerm> can add <GlossTerm baseform="workflow">Workflows</GlossTerm> to itself. One Workflow of the Pipeline, the generator, decides at build time what needs to run, for example from the changed files of a monorepo commit. It writes a `bitrise.yml` with only the Workflows that are needed, and Bitrise adds them to the Pipeline while it runs.
 
@@ -71,7 +71,7 @@ In this example, the `ci` Pipeline runs `setup` first. `plan` is the generator: 
 
 On the **Pipelines** page, the generator is followed by a dashed **Dynamic workflows** node: the Workflows it generates are added there when the Pipeline runs.
 
-![The Pipelines page of the Workflow Editor. The Pipeline's only Workflow is the generator, dynamic-yml-creation. A dashed line connects it to a dashed Dynamic workflows node with the text Appended at runtime.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-workflow-editor.png)
+![The Pipelines page of the Workflow Editor. The only Workflow in the Pipeline is the generator, dynamic-yml-creation. A dashed line connects it to a dashed Dynamic workflows node with the text Appended at runtime.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-workflow-editor.png)
 
 </TabItem>
 <TabItem value="configuration-yaml" label="Configuration YAML">
@@ -135,7 +135,7 @@ workflows:
 
 When the Pipeline runs, the Step adds `build-ios`, `build-android`, and `ui-tests` to the `ci` Pipeline. All three depend on `plan`, and `ui-tests` also depends on `build-ios` and `build-android`. The Step's log lists the Workflows it added, with their dependencies. This is the log of the Pipeline build shown in [How it works](#how-it-works):
 
-![The build log of the generator Workflow dynamic-yml-creation, with the log of the Step that extended the Pipeline open. After the Step's inputs, the log says Pipeline extended with 4 workflow(s) and lists each added Workflow with the Workflows it depends on: deploy depends on test and dynamic-yml-creation, setup on dynamic-yml-creation, and test and ui_test on setup and dynamic-yml-creation.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-step-log.png)
+![The log of the Step that extended the Pipeline, from the generator Workflow dynamic-yml-creation. After the inputs of the Step, the log says Pipeline extended with 4 workflow(s) and lists each added Workflow with the Workflows it depends on: deploy depends on test and dynamic-yml-creation, setup on dynamic-yml-creation, and test and ui_test on setup and dynamic-yml-creation.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-step-log.png)
 
 ## Rules for the generated YAML
 
