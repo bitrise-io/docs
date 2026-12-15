@@ -28,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urlparse
 
-# Domains scripts/audit_links.py also skips: the bot-protected marketing site
-# rejects automated requests and would false-alarm. docs.bitrise.io and
+# Domains skipped: the bot-protected marketing site rejects automated
+# requests and would false-alarm. docs.bitrise.io and
 # support.bitrise.io stay checked.
 SKIP_DOMAINS = {'bitrise.io', 'app.bitrise.io', 'www.bitrise.io', 'api.bitrise.io'}
 

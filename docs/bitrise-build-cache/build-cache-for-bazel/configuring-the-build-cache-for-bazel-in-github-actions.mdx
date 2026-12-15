@@ -57,7 +57,42 @@ You can also set this up with an AI coding agent instead of following the steps 
 ## Example workflow
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+The job authenticates with OpenID Connect (OIDC), so there is no token to store. Bitrise shows the workspace slug and the trust policy ID when you add a new Build Cache connection. Neither value is sensitive. For more information, see [Authentication](#authentication).
+
+```yaml
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Bitrise Build Cache CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b "$HOME/.local/bin" -d
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Activate Bitrise Build Cache for Bazel
+        run: bitrise-build-cache activate bazel --cache --cache-push
+
+      - name: Build
+        run: bazel build //...
+```
+
+</TabItem>
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build

@@ -8,21 +8,15 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import GlossTerm from '@site/src/components/GlossTerm';
 
-<GlossTerm baseform="warm pool">warm pool</GlossTerm>は、指定した数の <GlossTerm baseform="rde session">RDE セッション</GlossTerm>を起動済みのアイドル状態に保ちます。プールからセッションを作成する場合は、新しいマシンの起動とセットアップの実行に必要な数分ではなく、数秒で済みます。セッションを作成するときと同じように、セッションを一度だけ記述し、プールサイズを設定します。Bitrise はその数のセッションをウォーム状態に保ち、リクエストに応じて 1 つを割り当てます。
+<GlossTerm baseform="warm pool">warm pool</GlossTerm> は、設定した数の <GlossTerm baseform="rde session">RDE sessions</GlossTerm> を起動済みのアイドル状態で保持します。プールからセッションを作成する場合は数秒で済み、新しいマシンの起動とセットアップに数分かかる場合と比べて大幅に短縮されます。セッションを作成するときと同じ方法で、セッションを一度定義し、プールサイズを設定します。Bitrise は、その数のセッションをウォーム状態で保ち、リクエストに応じて1つ払い出します。
 
-次のように、セッションがすぐに必要な場合は warm pool を使用します。
+セッションをすぐに使いたい場合は warm pool を使用します。例：
 
-- 今すぐマシンが必要な AIエージェント。
-- 1 日に多数の似たセッションを開始するチーム。
+- マシンをすぐに必要とする AIエージェント。
+- 1日に似たセッションを数多く開始するチーム。
 - レビュアーがクリックしてすぐにアプリが画面に表示されることを期待する、[デバイスプレビューリンク](/bitrise-rde/devices/device-preview-links)。
 
 Warm pools は、無料トライアルの workspaces では利用できません。
-
-:::warning[アルファ機能]
-
-Warm pools はアルファ版です。RDE UI の <strong>Alpha</strong> バッジがそれを示しています。プールの構成、取得したセッションをパーソナライズする方法、関連する CLI コマンド、MCP ツール、API エンドポイントは、予告なく後方互換性のない形で変更される場合があります。テンプレート、スクリプト、自動化の調整が必要になることを想定してください。
-
-:::
 
 ## warm poolの仕組み {#how-a-warm-pool-works}
 
@@ -38,15 +32,15 @@ warm poolは、保存されたセッション構成とプールサイズの2つ�
 
 ## プールを使用できるユーザー {#who-can-use-a-pool}
 
-RDEアクセス権を持つ<GlossTerm baseform="workspace">workspace</GlossTerm>のメンバーは全員、プールを表示し、そこから取得し、管理できます。[Workspace APIトークン](/bitrise-platform/workspaces/workspace-api-token)で、CIからアクセスすることもできます。
+<GlossTerm baseform="workspace">workspace</GlossTerm> の RDE アクセスを持つすべてのメンバーは、プールを表示し、プールからセッションを取得し、プールを管理できます。[workspace API トークン](/bitrise-platform/workspaces/workspace-api-token)を使えば、CI からもプールにアクセスできます。
 
-プールは、テンプレートのSharedおよび <strong>On create</strong> 入力をプレーンな値として保存し、シークレットとしてマークされている場合は保存時に暗号化します。セッションを取得する人が <strong>On claim</strong> と <strong>On restore</strong> の入力を入力します。[保存済み入力](/bitrise-rde/configuration/saved-inputs)は個人用のため、プールから参照できません：プールが保存済み入力を使える特定の個人がいないためです。
+プールには、テンプレートの Shared と <strong>On create</strong> の入力が平文の値として保存され、シークレットとしてマークされた値は保存時に暗号化されます。<strong>On claim</strong> と <strong>On restore</strong> の入力は、セッションを取得するユーザーが入力します。[Saved inputs](/bitrise-rde/configuration/saved-inputs) は個人用のため、プールから参照することはできません。プールが使用できる Saved inputs を持つ特定の個人が存在しないためです。
 
 ## 取得したセッションの所有者 {#who-owns-a-claimed-session}
 
-プールから取得したセッションは、自分で作成したセッションと同様にあなたのものであり、あなただけが表示・管理できます。ウォームセッションは誰かが取得する前に起動されるため、取得されるまでは個人的な情報は何も含まれていません。取得すると、Bitriseが、指定した場合はSSHキーとClaude認証情報をセットアップし、[GitHub連携](/bitrise-rde/configuration/github-integration)をオンにしている場合はGitHubにログインし、その後、<strong>On claim</strong> 入力を使ってテンプレートの <strong>On claim</strong> フックを実行します。[warm poolでのフックの使用](/bitrise-rde/configuration/lifecycle-hooks#using-hooks-with-a-warm-pool)を参照してください。
+プールから取得したセッションは、自分で作成したセッションと同様に自分のものになり、自分だけが表示と管理を行えます。ウォームセッションは取得される前に起動されているため、取得されるまで個人的な情報は何も含まれていません。セッションを取得すると、Bitrise が SSH キーと Claude の認証情報（指定した場合）を設定し、[GitHub 連携](/bitrise-rde/configuration/github-integration)を有効にしている場合は GitHub にサインインさせ、その後テンプレートの <strong>On claim</strong> フックを <strong>On claim</strong> の入力で実行します。詳細は [warm pool でフックを使用する](/bitrise-rde/configuration/lifecycle-hooks#using-hooks-with-a-warm-pool)を参照してください。
 
-取得したセッションを代わりに共有するには、取得時にオーナーとして <strong>Workspace</strong> を選択します。すると、すべてのメンバーが <strong>Workspace sessions</strong> の下でそのセッションを表示・管理でき、あなたは作成者として記録されます。Workspace APIトークンで取得したセッションと、[プレビューリンク](/bitrise-rde/devices/device-preview-links)で開かれるデバイスセッションは、常にworkspaceに属します。
+取得したセッションを共有したい場合は、取得時に所有者として <strong>Workspace</strong> を選択します。すると、すべてのメンバーが <strong>Workspace sessions</strong> でセッションを表示および管理でき、作成者としてあなたが記録されます。workspace API トークンで取得したセッションと、[プレビューリンク](/bitrise-rde/devices/device-preview-links)が開くデバイスセッションは、常に workspace に属します。
 
 ## プールの作成 {#creating-a-pool}
 
@@ -137,16 +131,16 @@ Bitriseがすべてのプールを定期的にチェックし、サイズを維�
 - <strong>On create の失敗でプールが停止します。</strong> After 3回連続で失敗すると、プールに <strong>Setup failed</strong> と表示され、ウォームアップを停止し、取得を拒否します。調査用に最後に失敗したマシンが保持され、<strong>Retry</strong> をクリックするとウォームアップが再開します。[warm poolで On create が失敗した場合](/bitrise-rde/configuration/lifecycle-hooks#when-on-create-fails-in-a-warm-pool)を参照してください。
 - <strong>マシンの失敗が繰り返されるとプールが一時停止します。</strong> マシンの起動に失敗すると、プールは再試行するまでしばらく待機し、新しいマシンを起動し続けないようにします。プールのページに最後のエラーが表示されます。
 
-## スケジュールによるプールのスケーリング {#scaling-a-pool-on-a-schedule}
+## スケジュールでプールを拡縮する {#scaling-a-pool-on-a-schedule}
 
-ウォームセッションはアイドル中もマシン時間のコストがかかるため、プールサイズは需要に必要な数に保ってください。サイズの変更は 1 回の呼び出しで行えるため、スケジュールを簡単に組めます。たとえば、営業時間に合わせてプールをウォームアップし、夕方に空にできます。Workspace API トークンを使った cron ジョブで実現できます。
+ウォームセッションはアイドル中もマシン時間を消費するため、プールサイズは需要に必要な数に保ってください。サイズの変更は1回の呼び出しで行えるため、スケジュール化も簡単です。たとえば、営業時間に向けてプールをウォームアップし、夕方に縮小できます。workspace API トークンを使用した cron ジョブで実現できます。
 
 ```bash
 0 8  * * 1-5  BITRISE_TOKEN=bitwat_… bitrise-cli rde warm-pool set-size ios-reviewers 3 --workspace WORKSPACE_ID -q
 0 19 * * 1-5  BITRISE_TOKEN=bitwat_… bitrise-cli rde warm-pool set-size ios-reviewers 0 --workspace WORKSPACE_ID -q
 ```
 
-サイズを 0 にすると、すべてのウォームセッションが破棄されますが、プール、その構成、およびそのプールで発行されたプレビューリンクは残ります。プールを削除すると、ウォームセッションが破棄され、そのプレビューリンクも無効になります。すでにプールから取得したセッションは通常のセッションであり、どちらの操作の影響も受けません。
+サイズを 0 にすると、すべてのウォームセッションは破棄されますが、プール、プールの設定、およびプールで発行したプレビューリンクは保持されます。プールを削除すると、ウォームセッションが破棄され、プレビューリンクも無効になります。プールからすでに取得したセッションは通常のセッションであり、どちらの操作の影響も受けません。
 
 ## デバイスプールとプレビューリンク {#device-pools-and-preview-links}
 

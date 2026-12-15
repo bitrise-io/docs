@@ -248,42 +248,42 @@ workspace内のすべてのセッションでスクリプトを実行する前�
 
 同じ出力は、マシン上の`~/.rde/workspace.log`にも書き込まれます。起動ごとの出力は10 MiBに制限されています。
 
-## CLI、AIエージェント、APIからのスクリプトの管理 {#managing-the-script-from-the-cli-an-ai-agent-or-the-api}
+## CLI、AIエージェント、または API からスクリプトを管理する {#managing-the-script-from-the-cli-an-ai-agent-or-the-api}
 
 <Tabs>
 <TabItem value="cli" label="CLI" default>
 
-workspaceスクリプト、その変数、および有効かどうかを表示するには、次のようにします。
+workspace スクリプト、その変数、および有効かどうかを表示するには：
 
 ```bash
 bitrise-cli rde workspace-script view
 bitrise-cli rde workspace-script view --show-secrets
 ```
 
-`bitrise-cli rde workspace-script update`は、渡したものだけを変更します。
+`bitrise-cli rde workspace-script update` は、渡した内容だけを変更します。
 
-| フラグ | 内容 |
+| フラグ | 説明 |
 | --- | --- |
-| `--script-file PATH` | スクリプトをファイルの内容に置き換えます。標準入力から読み取るには`-`を渡します。 |
-| `--enable`、`--disable` | スクリプトをオンまたはオフにします。 |
-| `--set-var KEY=VALUE` | Plain変数を追加または変更します。 |
+| `--script-file PATH` | スクリプトをファイルの内容で置き換えます。標準入力から読み込むには `-` を渡します。 |
+| `--enable`、`--disable` | スクリプトを有効または無効にします。 |
+| `--set-var KEY=VALUE` | 通常の変数を追加または変更します。 |
 | `--set-secret KEY=VALUE` | シークレット変数を追加または変更します。 |
 | `--set-protected KEY=VALUE` | 保護された変数を追加または変更します。 |
 | `--remove-var KEY` | 変数を削除します。 |
 
-これにより、スクリプトをgitリポジトリで管理し、そこから更新することが簡単になります。たとえば、CIから更新できます。
+これにより、スクリプトを git リポジトリで管理し、そこから更新するのが簡単になります。たとえば CI から更新できます。
 
 ```bash
 bitrise-cli rde workspace-script update --script-file workspace-script.sh
 ```
 
-インラインで指定した値は、シェルの履歴とプロセスの引数に残ります。シークレット変数や保護された変数の値をどちらにも残さないようにするには、`KEY=-`を渡し、値を標準入力からパイプで渡します。1回の呼び出しで標準入力から読み取れる値または`--script-file -`は、1つだけです。
+インライン値はシェルの履歴とプロセスの引数に残ります。シークレットまたは保護された値をどちらにも残さないようにするには、`KEY=-` を渡し、値を標準入力にパイプで渡します。1回の呼び出しで標準入力から読み取れるのは、1つの値または `--script-file -` のみです。
 
 ```bash
 printf '%s' "$AGENT_TOKEN" | bitrise-cli rde workspace-script update --set-secret AGENT_TOKEN=-
 ```
 
-保存済みのドラフトを実行するテストセッションを作成するには、次のようにします。
+保存済みのドラフトを実行するテストセッションを作成するには：
 
 ```bash
 bitrise-cli rde session create script-test --template TEMPLATE_ID --workspace-script-test
@@ -292,11 +292,11 @@ bitrise-cli rde session create script-test --template TEMPLATE_ID --workspace-sc
 </TabItem>
 <TabItem value="mcp" label="AI agent (MCP)">
 
-普通の言葉で依頼してください。例：*「workspaceスクリプトを表示して」*、*「workspaceスクリプトにjqをインストールするステップを追加して、新しいセッションでテストして」*
+たとえば、*"Show the workspace script"* や *"Add a step to the workspace script that installs jq, and test it on a new session."* のように、自然な言葉で依頼してください。
 
-- `bitrise_devenv_get_workspace_script`は、スクリプトとその変数を読み取ります。
-- `bitrise_devenv_update_workspace_script`は、エージェントが渡したもの（`script`、`enabled`、`set_variables`、`remove_variables`）だけを変更します。
-- `workspace_script_test`を指定した`bitrise_devenv_create`は、保存済みのドラフトを実行するテストセッションを作成します。
+- `bitrise_devenv_get_workspace_script` は、スクリプトとその変数を読み取ります。
+- `bitrise_devenv_update_workspace_script` は、AIエージェントが渡した内容（`script`、`enabled`、`set_variables`、`remove_variables`）だけを変更します。
+- `bitrise_devenv_create` に `workspace_script_test` を指定すると、保存済みのドラフトを実行するテストセッションが作成されます。
 
 </TabItem>
 <TabItem value="api" label="API">
@@ -306,8 +306,8 @@ GET /v1/workspaces/{workspace_id}/workspace-script
 PUT /v1/workspaces/{workspace_id}/workspace-script
 ```
 
-- `GET`は、スクリプト、有効かどうか、およびその変数を返します。シークレットの値は、`?include_secrets=true`を追加しない限りマスクされます。保護された値が返されることはありません。
-- `PUT`は、設定全体を置き換えます。省略した変数は削除されます。`value`を空にして送信した保護された変数は、保存済みの値が維持されます。
+- `GET` は、スクリプト、有効かどうか、および変数を返します。シークレットの値は、`?include_secrets=true` を追加しない限りマスクされます。保護された値は返されません。
+- `PUT` は、設定全体を置き換えます。省略した変数は削除されます。空の `value` で送信された保護された変数は、保存済みの値を保持します。
 
 ```bash
 curl -X PUT "https://api.bitrise.io/rde/v1/workspaces/WORKSPACE_ID/workspace-script" \
@@ -322,12 +322,12 @@ curl -X PUT "https://api.bitrise.io/rde/v1/workspaces/WORKSPACE_ID/workspace-scr
   }'
 ```
 
-保存済みのドラフトを実行するテストセッションを作成するには、セッション作成リクエストで`workspaceScriptTest`を`true`に設定します。
+保存済みのドラフトを実行するテストセッションを作成するには、セッション作成リクエストで `workspaceScriptTest` を `true` に設定します。
 
 </TabItem>
 </Tabs>
 
-CLI、MCPサーバー、APIは、使用する[パーソナルアクセストークン](https://app.bitrise.io/me/account/security)の持ち主として動作するため、その人がworkspaceの<strong>Usage</strong>ページを表示できる必要があります。Workspace APIトークンでは、workspaceスクリプトの読み取りも編集もできません。
+CLI、MCP サーバー、および API は、使用する[パーソナルアクセストークン](https://app.bitrise.io/me/account/security)の所有者として動作します。そのため、その所有者が workspace の <strong>Usage</strong> ページを表示できる必要があります。workspace API トークンでは、workspace スクリプトの読み取りや編集はできません。
 
 ## 制限 {#limits}
 

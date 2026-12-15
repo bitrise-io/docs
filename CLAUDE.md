@@ -24,9 +24,9 @@ See [README.md](./README.md#run-the-docs-locally) — it has the full step-by-st
 | `static/llms.txt` | Hand-curated index of the docs for AI agents (#114). `docusaurus-plugin-llms` generates `llms-full.txt` and per-page `.md` mirrors, but not the root `llms.txt` — that file is maintained by hand. `bitrise.io/llms.txt`, kept in [bitrise-io/llms-txt](https://github.com/bitrise-io/llms-txt), points its documentation section here rather than repeating it, so this file is the developer surface an agent reaches from the marketing site. | Adding a product area or major section; renaming or moving a page listed in it. |
 | `src/pages/index.tsx` | The portal landing page (`/`). | Changing the homepage cards/links. |
 | `src/components/GlossTerm/` | Tooltip glossary component. | Almost never. |
-| `migration/` | Paligo→Markdown converter + supporting JSON (URL map, partial index, glossary, nav labels). | Re-running the full migration only. |
+| `migration/` | Supporting JSON the build reads (partial index, glossary), plus legacy data from the Paligo migration (URL map, nav labels). | Adding a glossary term or registering a partial. |
 | `docusaurus.config.ts` | Site config + `markdown.preprocessor` (escapes JSX-looking text, expands list-context partials). | Changing site-wide config, navbar, footer, integrations. |
-| `redirects.json` | Cloudflare redirect rules. Live URLs are the source of truth. | Anytime a page slug changes. |
+| `redirects.json` | Cloudflare redirect rules, grouped by destination page. Keep it canonical with `scripts/normalize-redirects.js` (see "Don't change a slug without a redirect"). | Anytime a page slug changes. |
 | `src/css/custom.css` | Brand colors and Docusaurus IFM overrides. | Visual changes. |
 
 ---
@@ -211,7 +211,7 @@ sidebar_label: "Run Xcode tests"   # optional, only if it differs from title
 
 - `title` and `slug` are required. **Always add `description` too, on every new page** — it's not just SEO copy: pages without their own `image` frontmatter get a social preview card auto-generated from `title` + `description` (see `functions/og.js`), so a missing description means that page's link previews fall back to the generic site tagline instead of describing the actual page.
 - **Slugs always start with `/`.** Otherwise Docusaurus prefixes them with the file's natural path and you get duplicated segments.
-- **Don't change an existing slug** without adding a redirect in `redirects.json`. Live URLs are part of our SEO contract.
+- **Don't change an existing slug** without adding a redirect in `redirects.json`. An old URL keeps resolving, in one hop.
 - `sidebar_label` lets the navigation entry differ from the page's H1.
 
 ### Always `.mdx`, never `.md`
@@ -443,7 +443,13 @@ MDX reads `{...}` as a JSX expression. Hyphens make it invalid (kebab-case isn't
 
 ### Don't change a slug without a redirect
 
-If you rename a page or change its `slug`, add a rule in `redirects.json` so the old URL still resolves. Cloudflare serves the redirects; live URLs are part of our SEO contract. If the page is listed in `static/llms.txt` (the hand-curated AI-agent index), update its link there too — the weekly `check-llms-txt.yml` job fails on dead llms.txt links.
+If you rename a page or change its `slug`, add a rule in `redirects.json` so the old URL still resolves. Cloudflare serves the redirects. If the page is listed in `static/llms.txt` (the hand-curated AI-agent index), update its link there too — the weekly `check-llms-txt.yml` job fails on dead llms.txt links.
+
+A rule maps the old URL to the new one: `"/en/old/path": "/en/new/path"`. Rules for the file:
+
+- **No `.html`.** Neither in the old URL nor in the new one. The upload to Cloudflare (`cloudflare.js`) adds the `.html` variant of every old URL, and for `/en/` URLs also the `/ja/` and `/jp/` variants. A `.html` target costs the reader an extra hop, because Cloudflare Pages redirects it to the clean URL.
+- **One hop.** The new URL is a live page, never another redirected URL. If you move a page that other rules already point to, point those rules at the new URL too.
+- **Keep the file canonical.** After you edit it, run `node scripts/normalize-redirects.js --write`. It strips `.html`, flattens chains, groups the rules by destination page (one section per page, a blank line between sections), and refuses to write if a destination isn't a live page. Run it with `--check` to verify without writing. Don't sort the file by hand.
 
 ### Don't add an `index.mdx` to a topichead category
 
@@ -567,7 +573,7 @@ If you discover a new convention or pitfall while editing, **add it here** so th
 
 ## Validating links before a change
 
-Before proposing any docs edit (new page, moved page, changed slug, or reworded heading), run the source-level checker on the files you touched and fix anything it flags. This catches broken internal links and missing `#anchor` targets at authoring time — before the PR — rather than relying on the build-time `onBrokenLinks` warning or the post-build `link_analyzer.js`.
+Before proposing any docs edit (new page, moved page, changed slug, or reworded heading), run the source-level checker on the files you touched and fix anything it flags. This catches broken internal links and missing `#anchor` targets at authoring time — before the PR — rather than relying on the build-time `onBrokenLinks` warning.
 
 Run `node scripts/check-links-source.js docs/path/to/edited-page.mdx` to check specific files, or `node scripts/check-links-source.js` with no arguments to scan the whole `docs/` tree. Exit code is non-zero if any internal link points to a missing page or any `#anchor` points to a heading that doesn't exist on the target page. It follows `@site/src/partials/*.mdx` imports and understands OpenAPI-generated `.api.mdx` / `.info.mdx` routes, so those aren't false positives. Don't hand over a page with unresolved cross-references.
 
@@ -583,7 +589,7 @@ The plugin writes the description as a `>` line under the title of every `.md` m
 
 - **Preview.** When CI passes, a preview URL is commented on the pull request. Open it and confirm your change renders correctly.
 - **Links.** Run the link checker on the files you touched (see above).
-- **Redirects.** If you moved, renamed, or deleted a page, add a rule to `redirects.json`.
+- **Redirects.** If you moved, renamed, or deleted a page, add a rule to `redirects.json` and run `node scripts/normalize-redirects.js --write`.
 - **Partials.** Reuse a partial instead of pasting shared content.
 - **Description.** Every page you touched has a `description` (see above).
 - **Changelog.** A change that gives readers new information gets a changelog entry: a new page or a changed procedure. Formatting, link fixes, and renames don't. Run `/update-changelog`: it edits `src/partials/changelog-content.mdx`, and the hub changelog pages update from it.
