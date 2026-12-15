@@ -56,10 +56,48 @@ Bitrise Build Cache CLI v1.0.0 以降が必要です。それより前のバー�
 
    詳細については、[ネイティブビルドコマンドのラップ](/bitrise-build-cache/build-cache-for-react-native/wrapping-native-build-commands)を参照してください。
 
-## ワークフローの例 {#example-workflow}
+## サンプルワークフロー {#example-workflow}
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+このジョブは OpenID Connect（OIDC）で認証するため、保存するトークンはありません。新しい Build Cache 接続を追加すると、Bitrise に workspace スラッグと信頼ポリシー ID が表示されます。どちらの値も機密ではありません。詳細については、[認証](#authentication)を参照してください。
+
+```yaml
+name: build-rn
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Bitrise Build Cache CLI
+        run: curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b /tmp/bin -d
+
+      - name: Activate Bitrise Build Cache for React Native
+        run: /tmp/bin/bitrise-build-cache activate react-native --cache-push
+
+      - name: Install JavaScript dependencies
+        run: yarn install
+
+      - name: Build iOS
+        run: /tmp/bin/bitrise-build-cache react-native run npx react-native run-ios --configuration=Release
+
+      - name: Build Android
+        run: /tmp/bin/bitrise-build-cache react-native run npx react-native run-android --mode=release
+```
+
+</TabItem>
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build-rn
@@ -94,7 +132,7 @@ jobs:
 </TabItem>
 <TabItem value="build-hub" label="Build Hub runners">
 
-このジョブにトークンや environment variables は不要です。`runs-on` ラベルは、使用するプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`rn-builds` という名前のプールは `bitrise-runner-rn-builds` で指定します。
+このジョブにトークンや environment variables は不要です。`runs-on` ラベルがプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`rn-builds` という名前のプールは `bitrise-runner-rn-builds` で指定します。
 
 ```yaml
 name: build-rn
@@ -120,7 +158,7 @@ jobs:
         run: /tmp/bin/bitrise-build-cache react-native run npx react-native run-ios --configuration=Release
 ```
 
-プールのカスタムラベルを使用することもできます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
+プールのカスタムラベルも使用できます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
 
 </TabItem>
 </Tabs>

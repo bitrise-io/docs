@@ -53,10 +53,45 @@ CI を Bitrise に移行しなくても、Bitrise Build Cache を使用して、
 
    :::
 
-## ワークフローの例 {#example-workflow}
+## サンプルワークフロー {#example-workflow}
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+このジョブは OpenID Connect（OIDC）で認証するため、保存するトークンはありません。新しい Build Cache 接続を追加すると、Bitrise に workspace スラッグと信頼ポリシー ID が表示されます。どちらの値も機密ではありません。詳細については、[認証](#authentication)を参照してください。
+
+```yaml
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Bitrise Build Cache CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b "$HOME/.local/bin" -d
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Activate Bitrise Build Cache for Bazel
+        run: bitrise-build-cache activate bazel --cache --cache-push
+
+      - name: Build
+        run: bazel build //...
+```
+
+</TabItem>
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build
@@ -88,7 +123,7 @@ jobs:
 </TabItem>
 <TabItem value="build-hub" label="Build Hub runners">
 
-このジョブには、トークンも environment variables も必要ありません。`runs-on` ラベルがプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`bazel-builds` という名前のプールは `bitrise-runner-bazel-builds` で指定します。
+このジョブにトークンや environment variables は不要です。`runs-on` ラベルがプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`bazel-builds` という名前のプールは `bitrise-runner-bazel-builds` で指定します。
 
 ```yaml
 name: build
@@ -114,7 +149,7 @@ jobs:
         run: bazel build //...
 ```
 
-プールのカスタムラベルを使用することもできます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
+プールのカスタムラベルも使用できます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
 
 </TabItem>
 </Tabs>
