@@ -18,43 +18,33 @@ With Dynamic Pipelines, a running <GlossTerm baseform="pipeline">Pipeline</Gloss
 
 You don't have to define every possible Workflow in advance and skip most of them with `run_if`, and you don't need an external script that starts builds through the API.
 
-## The Extend Pipeline with Dynamic Configuration Step
+## About generator Workflows
 
-The [**Extend Pipeline with Dynamic Configuration**](https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config) <GlossTerm baseform="step">Step</GlossTerm> is what makes a Workflow a generator. It takes a `bitrise.yml` that an earlier Step of the same Workflow generated, and sends it to Bitrise. Bitrise checks it, then adds the Workflows of one of its Pipelines to the Pipeline that's running.
+A generator is an ordinary Workflow of a Pipeline that contains the [**Extend Pipeline with Dynamic Configuration**](https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config) <GlossTerm baseform="step">Step</GlossTerm> (`extend-pipeline-with-dynamic-config`). The Step doesn't generate anything itself: you write the generated YAML with your own script or tool in a Step before it. The Step sends that YAML to Bitrise, which checks it and adds the Workflows of one of its Pipelines to the running Pipeline. The Step authenticates with the build's own API token, so it needs no Secret.
 
-It's in the Bitrise Step Library, with the ID `extend-pipeline-with-dynamic-config`. The Step doesn't generate anything itself: you write the generated YAML with your own script or tool in a Step before it.
+Here's what happens in a Pipeline build:
 
-The Step has these inputs:
-
-| Input | Description |
-|---|---|
-| **Generated bitrise.yml path** (`content_file_path`) | The path of a file that contains the generated YAML. |
-| **Generated bitrise.yml content** (`content`) | The generated YAML as a string. |
-| **Pipeline of the generated YAML** (`pipeline_name`) | Which Pipeline of the generated YAML to add. Optional if the generated YAML defines only one Pipeline. Required if it defines more than one. |
-| **Enable debug logging** (`is_debug`) | Set to `true` for debug logs. |
-
-Set exactly one of `content_file_path` and `content`. The Step authenticates with the build's own API token, so it needs no Secret.
-
-## How it works
-
-1. A Pipeline build starts from your `bitrise.yml` as usual.
-1. The generator Workflow runs. It's an ordinary Workflow of the Pipeline that contains the **Extend Pipeline with Dynamic Configuration** Step.
-1. A Step of the generator, typically a **Script** Step, writes a YAML file that defines a Pipeline and its Workflows: the generated YAML.
+1. The Pipeline build starts from your `bitrise.yml` as usual.
+1. The generator Workflow runs. A Step of the generator, typically a **Script** Step, writes a YAML file that defines a Pipeline and its Workflows: the generated YAML.
 1. The **Extend Pipeline with Dynamic Configuration** Step sends the generated YAML to Bitrise. Bitrise checks it, then adds the Workflows of the generated Pipeline to the running Pipeline.
 1. Every generated Workflow depends on the generator, even if it doesn't say so in its `depends_on`. The generated Workflows start once the generator Workflow has finished successfully, and then follow the usual Pipeline rules: `depends_on`, `run_if`, `should_always_run`, `abort_on_fail`, and `parallel`.
+
+The Step doesn't have to be the last Step of the generator. Steps after it run as usual, and the generated Workflows wait for the whole generator Workflow, not only for the Step.
 
 In the Pipeline build below, the generator Workflow `dynamic-yml-creation` added four Workflows to the Pipeline: `setup`, `test`, `ui_test`, and `deploy`.
 
 ![Pipeline build #65 in the Graph view. The generator Workflow dynamic-yml-creation comes first. After it are the Workflows it generated: setup, then test and ui_test, which depend on setup, then deploy, which depends on test.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-extended-build.png)
 
-The **Extend Pipeline with Dynamic Configuration** Step doesn't have to be the last Step of the generator. Steps after it run as usual, and the generated Workflows wait for the whole generator Workflow, not only for the Step.
+## Setting up a generator Workflow
 
-## Before you start
+:::note[Restrictions on generator Workflows]
 
 - Only Pipelines defined with Workflow dependencies (graph Pipelines) can be extended. Pipelines with stages can't: [Converting a Pipeline with stages into a graph Pipeline](/bitrise-ci/workflows-and-pipelines/build-pipelines/converting-a-pipeline-with-stages-into-a-graph-pipeline).
 - The generator must run as part of a Pipeline build. In a standalone Workflow build, the Step fails with: `The build is not part of a pipeline.`
 
-## Setting up a generator Workflow
+:::
+
+The generated YAML is a small `bitrise.yml`: a `pipelines` element that lists the Workflows to add and their dependencies, and a `workflows` element that defines the Steps of each of them. For the full list of what it can and can't contain, see [Rules for the generated YAML](#rules-for-the-generated-yaml).
 
 In this example, the `ci` Pipeline runs `setup` first. `plan` is the generator: it writes `generated.yml`, then extends the Pipeline with the Workflows in it.
 
@@ -62,12 +52,53 @@ In this example, the `ci` Pipeline runs `setup` first. `plan` is the generator: 
 <TabItem value="workflow-editor" label="Workflow Editor" default>
 
 1. Open the Workflow Editor.
-1. On the **Pipelines** page, add the generator Workflow to your Pipeline, with the Workflows it depends on. See [Configuring a Bitrise Pipeline](/bitrise-ci/workflows-and-pipelines/build-pipelines/configuring-a-bitrise-pipeline).
-1. On the **Workflows** page, open the generator Workflow and add a **Script** Step. In its script, write the generated YAML to a file, for example `$BITRISE_SOURCE_DIR/generated.yml`.
-1. Add the **Extend Pipeline with Dynamic Configuration** Step after the **Script** Step.
-1. Set the **Generated bitrise.yml path** input to the file you write, for example `$BITRISE_SOURCE_DIR/generated.yml`.
-1. If the generated YAML defines more than one Pipeline, set **Pipeline of the generated YAML** to the one to add.
+1. On the **Pipelines** page, select the graph Pipeline to extend, or create a new one. See [Configuring a Bitrise Pipeline](/bitrise-ci/workflows-and-pipelines/build-pipelines/configuring-a-bitrise-pipeline).
+1. Add the generator Workflow to the Pipeline, for example a new Workflow called `plan`. If it needs to wait for other Workflows, such as `setup`, add them too and connect them.
+1. On the **Workflows** page, select the generator Workflow.
+1. Add the Step that writes the generated YAML to a file. 
+  Use a **Script** Step with your own script, or a Step that runs a tool that generates the YAML. For example, this script, in the **Script content** input of a **Script** Step, decides which Workflows to run and writes `generated.yml`:
+
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+
+   cat > "$BITRISE_SOURCE_DIR/generated.yml" <<'EOF'
+   pipelines:
+     generated:
+       workflows:
+         build-ios: {}
+         build-android: {}
+         ui-tests:
+           depends_on: [build-ios, build-android]
+   workflows:
+     build-ios:
+       steps:
+       - git-clone@8: {}
+       - script@1:
+           inputs:
+           - content: echo "Build the iOS app"
+     build-android:
+       steps:
+       - git-clone@8: {}
+       - script@1:
+           inputs:
+           - content: echo "Build the Android app"
+     ui-tests:
+       steps:
+       - script@1:
+           inputs:
+           - content: echo "Run the UI tests"
+   EOF
+   ```
+
+1. Add the **Extend Pipeline with Dynamic Configuration** Step after the Step that writes the file.
+1. Give the Step the generated YAML in one of two ways. 
+
+   - Enter the path of the file you wrote in the **Generated bitrise.yml path** input, for example `$BITRISE_SOURCE_DIR/generated.yml`.
+   - Enter the YAML itself as a string in the **Generated bitrise.yml content** input. Set only one of the two.
+1. If the generated YAML defines more than one Pipeline under `pipelines`, enter the name of the one whose Workflows you want to add, for example `generated`, in **Pipeline of the generated YAML**.
 1. Click **Save changes**.
+1. Start a build of the Pipeline. The generated Workflows appear in the Pipeline build when the generator finishes.
 
 On the **Pipelines** page, the generator is followed by a dashed **Dynamic workflows** node: the Workflows it generates are added there when the Pipeline runs.
 
@@ -133,9 +164,52 @@ workflows:
 </TabItem>
 </Tabs>
 
-When the Pipeline runs, the Step adds `build-ios`, `build-android`, and `ui-tests` to the `ci` Pipeline. All three depend on `plan`, and `ui-tests` also depends on `build-ios` and `build-android`. The Step's log lists the Workflows it added, with their dependencies. This is the log of the Pipeline build shown in [How it works](#how-it-works):
+When the Pipeline runs, the Step adds `build-ios`, `build-android`, and `ui-tests` to the `ci` Pipeline. All three depend on `plan`, and `ui-tests` also depends on `build-ios` and `build-android`. The Step's log lists the Workflows it added, with their dependencies. This is the log of the Pipeline build shown in [About generator Workflows](#about-generator-workflows):
 
 ![The log of the Step that extended the Pipeline, from the generator Workflow dynamic-yml-creation. After the inputs of the Step, the log says Pipeline extended with 4 workflow(s) and lists each added Workflow with the Workflows it depends on: deploy depends on test and dynamic-yml-creation, setup on dynamic-yml-creation, and test and ui_test on setup and dynamic-yml-creation.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-step-log.png)
+
+## Choosing a Pipeline from the generated YAML
+
+The generated YAML can define several Pipelines, and the Step adds the Workflows of only one of them. This lets a generator write all the options into one file, then pick one at build time.
+
+In this generated YAML, the `ios` and `android` Pipelines each have their own Workflows:
+
+```yaml
+pipelines:
+  ios:
+    workflows:
+      build-ios: {}
+      test-ios:
+        depends_on: [build-ios]
+  android:
+    workflows:
+      build-android: {}
+      test-android:
+        depends_on: [build-android]
+workflows:
+  build-ios:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Build the iOS app"
+  test-ios:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Test the iOS app"
+  build-android:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Build the Android app"
+  test-android:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Test the Android app"
+```
+
+To add only the iOS Workflows, set **Pipeline of the generated YAML** (`pipeline_name`) to `ios`. Set it from an Environment Variable to choose at build time, for example `$TARGET_PLATFORM`. The `android` Pipeline and its Workflows are ignored.
 
 ## Rules for the generated YAML
 
