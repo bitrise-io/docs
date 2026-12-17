@@ -9,24 +9,24 @@ React Native アプリで CodePush のSDKを設定し、OTA（Over-The-Air）ア
 
 CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/react-native-code-push)、[フィードバックを歓迎しています](https://github.com/bitrise-io/react-native-code-push/issues/new)。
 
-## Expo アプリ向けの CodePush の設定 {#configuring-codepush-for-expo-apps}
+## Expo アプリの CodePush の設定 {#configuring-codepush-for-expo-apps}
 
 :::note[Continuous Native Generation]
 
-このガイドは、Expo の [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) 機能を採用しているプロジェクトを対象としています。
+このガイドは、Expo の [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) 機能を採用しているプロジェクト向けです。
 
-コードベース内でネイティブの iOS および Android プロジェクトを手動で管理している場合（Expo Prebuild を使用していない場合）は、代わりに[bare React Native のセットアップ](#configuring-codepush-for-bare-react-native-projects)手順に従ってください。
+コードベース内のネイティブ iOS プロジェクトと Android プロジェクトを手動で管理している場合（Expo Prebuild を使用しない場合）は、代わりに[ベア React Native のセットアップ](#configuring-codepush-for-bare-react-native-projects)の手順に従ってください。
 
 :::
 
 
-1. アプリのバンドル ID と package name が、[アプリを作成](/release-management/getting-started-with-release-management/adding-a-new-app-to-release-management) Bitrise 上で使用したものと一致していることを確認してください。`app.json` では、これらは `ios.bundleIdentifier` フィールドと `android.package` フィールドです。
-1. CodePush アプリSDKをインストールします。
+1. アプリのバンドル ID と package name が、Bitrise で[アプリを作成](/release-management/getting-started-with-release-management/adding-a-new-app-to-release-management)したときに使用したものと一致していることを確認します。`app.json` では、これらは `ios.bundleIdentifier` フィールドと `android.package` フィールドに該当します。
+1. CodePush アプリの SDK をインストールします。
 
    ```bash
    npm install @bitrise/code-push-sdk
    ```
-1. `app.json` に Expo の CodePush プラグインを追加します。
+1. Expo CodePush プラグインを `app.json` に追加します。
 
      ```json
      {
@@ -49,36 +49,64 @@ CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/re
      }
      ```
 
-   <strong>Deployment key</strong>: Bitrise の CodePush deployments ページから値をコピーしてください。デプロイキーは、[Bitrise 上で CodePush デプロイを作成](/release-management/codepush/creating-a-codepush-deployment)する際に取得できます。
+   <strong>Deployment key</strong>：Bitrise CodePush deployments ページから値をコピーします。デプロイキーは、[Bitrise で CodePush デプロイを作成](/release-management/codepush/creating-a-codepush-deployment)するときに取得できます。
 
-   <strong>Workspace slug</strong>: サーバーURLには Bitrise の workspace スラッグが必要です。[Workspaces とアプリをスラッグで識別する](/bitrise-ci/api/identifying-workspaces-and-apps-with-their-slugs)を参照してください。
+   <strong>Workspace slug</strong>：サーバー URL には Bitrise workspace スラッグが必要です。[スラッグによる Workspaces とアプリの識別](/bitrise-ci/api/identifying-workspaces-and-apps-with-their-slugs)を参照してください。
 
-   :::note[Deployment keys are not secrets]
+   :::note[デプロイキーはシークレットではありません]
 
-   これらは最終的なアプリのビルド内にプレーンな文字列値として含まれます。秘密情報ではありませんが、workspace と CodePush のデプロイ設定に固有の値です。
+   これらは最終的なアプリビルドにプレーンな文字列値として含まれます。シークレットではありませんが、お使いの workspace と CodePush デプロイの設定に固有の値です。
 
    :::
 
-1. `npx expo prebuild` を実行して設定を確認します。生成された以下のファイルを手動で確認できます。
-   - `ios/<projectname>/Info.plist`: `CodePushDeploymentKey` と `CodePushServerURL` のエントリが含まれます。
-   - `ios/<projectname>/AppDelegate.swift`: `CodePush` のインポートと `ReactNativeDelegate.bundleURL()` メソッドのオーバーライドが含まれます。
-   - `android/app/src/main/res/values/strings.xml`: `CodePushDeploymentKey` と `CodePushServerURL` のエントリが含まれます。
-   - `android/app/src/main/java/.../MainApplication.kt`: `jsBundleFilePath` が `CodePush.getJSBundleFile()` に設定されています。
-1. アプリのルートコンポーネントでアップデートチェックを初期化します。[アップデートライフサイクルのカスタマイズ](#customizing-the-update-lifecycle)を参照してください。
+1. `npx expo prebuild` を実行して、設定を確認します。生成された次のファイルを手動で確認できます。
+   - `ios/<projectname>/Info.plist`：`CodePushDeploymentKey` エントリと `CodePushServerURL` エントリが含まれます。
+   - `ios/<projectname>/AppDelegate.swift`：`CodePush` のインポートと `ReactNativeDelegate.bundleURL()` メソッドのオーバーライドが含まれます。
+   - `android/app/src/main/res/values/strings.xml`：`CodePushDeploymentKey` エントリと `CodePushServerURL` エントリが含まれます。
+   - `android/app/src/main/java/.../MainApplication.kt`：`jsBundleFilePath` が `CodePush.getJSBundleFile()` に設定されています。
+1. アプリのルートコンポーネントを `CodePushProvider` でラップします（SDK 10.8.0 以降）。アプリの起動時に更新を確認し、アプリが正常に起動したことを CodePush に通知します。これにより、CodePush は new update をロールバックせずに維持します。
+
+   ```tsx
+   import { CodePushProvider } from "@bitrise/code-push-sdk";
+
+   export default function App() {
+       return (
+           <CodePushProvider onError={(error) => reportError(error)}>
+               <YourAppContent />
+           </CodePushProvider>
+       );
+   }
+   ```
+
+   Provider は、コンポーネントツリーの最上位に、ログイン画面や遅れて表示される画面の外側にレンダリングしてください。`onError` は、Provider が開始するチェックのすべての失敗を受け取ります。それらをクラッシュレポーターに送信してください。更新をインストールするタイミングと方法を変更するには、[更新ライフサイクルのカスタマイズ](#customizing-the-update-lifecycle)を参照してください。
 
 
-## bare React Native プロジェクト向けの CodePush の設定 {#configuring-codepush-for-bare-react-native-projects}
+## ベア React Native プロジェクトの CodePush の設定 {#configuring-codepush-for-bare-react-native-projects}
 
-これらの手順は、React Native の New Architecture を対象としています。それより古い React Native のバージョンでは、代わりに SDK の[iOS のセットアップ](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/setup-ios.md)ガイドと[Android のセットアップ](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/setup-android.md)ガイドに従ってください。その後、デプロイキーとサーバーURLの値についてはこのページに戻ってきてください。
+ここでは React Native の New Architecture を対象としています。古い React Native バージョンでは、代わりに SDK の [iOS のセットアップ](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/setup-ios.md)ガイドと [Android のセットアップ](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/setup-android.md)ガイドに従ってください。その後、デプロイキーとサーバー URL の値についてこのページに戻ってください。
 
-1. プロジェクトに CodePush SDKを追加します。
+1. CodePush SDK をプロジェクトに追加します。
 
    ```bash
    npm install @bitrise/code-push-sdk
    ```
-1. プロジェクトに CodePush iOS SDKをSet upします。[iOS のセットアップ](#ios-setup)を参照してください。
-1. プロジェクトに CodePush Android SDKをSet upします。[Android のセットアップ](#android-setup)を参照してください。
-1. アプリのルートコンポーネントでアップデートチェックを初期化します。[アップデートライフサイクルのカスタマイズ](#customizing-the-update-lifecycle)を参照してください。
+1. プロジェクトに CodePush iOS SDK をセットアップします：[iOS のセットアップ](#ios-setup)。
+1. プロジェクトに CodePush Android SDK をセットアップします：[Android のセットアップ](#android-setup)。
+1. アプリのルートコンポーネントを `CodePushProvider` でラップします（SDK 10.8.0 以降）。アプリの起動時に更新を確認し、アプリが正常に起動したことを CodePush に通知します。これにより、CodePush は new update をロールバックせずに維持します。
+
+   ```tsx
+   import { CodePushProvider } from "@bitrise/code-push-sdk";
+
+   export default function App() {
+       return (
+           <CodePushProvider onError={(error) => reportError(error)}>
+               <YourAppContent />
+           </CodePushProvider>
+       );
+   }
+   ```
+
+   Provider は、コンポーネントツリーの最上位に、ログイン画面や遅れて表示される画面の外側にレンダリングしてください。`onError` は、Provider が開始するチェックのすべての失敗を受け取ります。それらをクラッシュレポーターに送信してください。更新をインストールするタイミングと方法を変更するには、[更新ライフサイクルのカスタマイズ](#customizing-the-update-lifecycle)を参照してください。
 
 ### iOS のセットアップ {#ios-setup}
 
@@ -107,7 +135,7 @@ CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/re
 
    :::note[AppDelegate を引き続き使用しているアプリ]
 
-   React Native 0.88 以降で作成されたアプリは、iOS 27 の SDK で UIScene ライフサイクルが必須となっているため、`SceneDelegate.swift` で React Native を初期化します。アプリが引き続き `AppDelegate.swift` で React Native を初期化している場合 (0.87 以前で作成され、UIScene ライフサイクルにまだ移行していない場合)、`bundleURL()` メソッドは `ios/<projectname>/AppDelegate.swift` 内の `class ReactNativeDelegate` にあります。そのファイルにも同じ 2 つの変更を加えてください。
+   React Native 0.88 以降で作成されたアプリは、iOS 27 の SDK で UIScene ライフサイクルが必須となっているため、`SceneDelegate.swift` で React Native を初期化します。アプリが引き続き `AppDelegate.swift` で React Native を初期化している場合（0.87 以前で作成され、UIScene ライフサイクルにまだ移行していない場合）、`bundleURL()` メソッドは `ios/<projectname>/AppDelegate.swift` 内の `class ReactNativeDelegate` にあります。そのファイルにも同じ 2 つの変更を加えてください。
 
    :::
 
@@ -122,7 +150,7 @@ CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/re
 
    <strong>Deployment key</strong>: Bitrise CodePush deployments ページから値をコピーします。デプロイキーは、[Bitrise での CodePush デプロイ](/release-management/codepush/creating-a-codepush-deployment)の作成時に取得できます。
 
-   <strong>Workspace slug</strong>: サーバーの URL には、Bitrise workspace のスラッグが必要です: [Workspaces とアプリをスラッグで識別する](/bitrise-ci/api/identifying-workspaces-and-apps-with-their-slugs)
+   <strong>Workspace slug</strong>: サーバーの URL には、Bitrise workspace のスラッグが必要です： [Workspaces とアプリをスラッグで識別する](/bitrise-ci/api/identifying-workspaces-and-apps-with-their-slugs)
 
    :::note[デプロイキーはシークレットではありません]
 
@@ -130,7 +158,7 @@ CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/re
 
    :::
 
-1. 任意: iOS の最小デプロイメントターゲットが 15.5 より低い場合は、少なくとも `15.5` に引き上げる必要があります。`ios/Podfile` で `platform :ios, min_ios_version_supported` の行を探し、`platform :ios, '15.5'` に変更します。
+1. 任意： iOS の最小デプロイメントターゲットが 15.5 より低い場合は、少なくとも `15.5` に引き上げる必要があります。`ios/Podfile` で `platform :ios, min_ios_version_supported` の行を探し、`platform :ios, '15.5'` に変更します。
 
 ### Android のセットアップ {#android-setup}
 
@@ -179,113 +207,109 @@ CodePush SDKは[オープンソースであり](https://github.com/bitrise-io/re
 
    :::
 
-## アップデートライフサイクルのカスタマイズ {#customizing-the-update-lifecycle}
+## 更新ライフサイクルのカスタマイズ {#customizing-the-update-lifecycle}
 
-設定手順を完了すると、CodePush はアプリのライフサイクルにフックし、アプリにパッケージされたバンドルの代わりにアップデートされたバンドルを読み込めるようになります。
+`CodePushProvider` とこのページのフックには、SDK のバージョン 10.8.0 以降が必要です。
 
-アプリのルートコンポーネントから `codePush.sync()` を呼び出すことで、アップデートをいつ、どのように適用するかをカスタマイズします。SDKでは、アップデート体験をカスタマイズするための各種オプションが用意されています。
+デフォルトでは、Provider はアプリの最初のレンダリング後に一度だけ更新を確認します。利用可能な更新はバックグラウンドでダウンロードし、次にアプリを再起動したときに適用するため、エンドユーザーに更新ダイアログは表示されません。
 
-:::note[API reference]
+:::important[Provider をアプリのルートに配置する]
 
-すべてのオプションとパラメーターは、[CodePush JS API リファレンス](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/api-js.md)に記載されています。
+`CodePushProvider` は、コンポーネントツリーの最上位に、ログイン画面、ナビゲーションの条件、遅れて表示される画面の外側にレンダリングしてください。Provider がエンドユーザーのログイン後にしかマウントされない場合、ログイン前にアプリを閉じると、CodePush は new update が壊れていると判断し、次回の起動時にロールバックします。
 
 :::
 
-設定方法にはいくつかの種類があります。
+Provider の props で更新のしかたを変更できます。
 
-### アプリ起動時のサイレント同期 {#silent-sync-on-app-start}
+| 更新のしかた | Props |
+|---|---|
+| サイレントでダウンロードし、次回のアプリ起動時に適用する | なし。これがデフォルトです。 |
+| アプリがフォアグラウンドに戻るたびに確認し、次回の再開時に適用する | `checkFrequency={codePush.CheckFrequency.ON_APP_RESUME}` と `installMode={codePush.InstallMode.ON_NEXT_RESUME}` |
+| エンドユーザーに確認してから、更新をすぐに適用する | `updateDialog={true}` と `installMode={codePush.InstallMode.IMMEDIATE}` |
+| 独自のコードが要求したときにのみ確認する | `checkFrequency={codePush.CheckFrequency.MANUAL}` |
 
-もっともシンプルで、デフォルトの動作です。アプリは利用可能なアップデートを自動的にダウンロードし、次回アプリを再起動したときに適用します。この方法では、エンドユーザーにアップデートダイアログが表示されることはなく、アップデート体験全体がユーザーに気づかれずに行われます。
+更新が必須としてマークされている場合、エンドユーザーは更新ダイアログでスキップできません。
 
-```javascript
-import { useEffect } from "react";
-import codePush from "@bitrise/code-push-sdk";
+:::note[API リファレンス]
 
-function App() {
-    useEffect(() => {
-        // Fully silent update which keeps the app in
-        // sync with the server, without ever
-        // interrupting the end user
-        codePush.sync();
-    }, []);
+[CodePush JS API リファレンス](https://github.com/bitrise-io/react-native-code-push/blob/master/docs/api-js.md#codepushprovider)に、すべての props とオプションが記載されています。
 
-    return <YourAppContent />;
+:::
+
+### アプリに更新の状態を表示する {#showing-the-update-state-in-your-app}
+
+Provider 内の任意のコンポーネントで `useCodePush()` を呼び出します。更新の状態を返し、状態が変わるとコンポーネントを再レンダリングします。この状態は、Provider が開始したか独自のコードが開始したかにかかわらず、すべての更新チェック、ダウンロード、インストールを対象とします。特に役立つフィールドは次のとおりです。
+
+- `isUpdateAvailable` と `availableUpdate`：前回のチェックで、まだインストールされていない更新が見つかりました。
+- `isDownloading`：更新をダウンロード中です。
+- `pendingUpdate`：更新はインストール済みですが、アプリを再起動するまで実行されません。再起動を促すプロンプトを表示し、`restartApp(true)` で更新を適用します。
+- `incompatibleUpdate`：サーバーにこのアプリのバイナリではインストールできないリリースがあります。ストアからアプリを更新するようエンドユーザーに案内してください。
+- `checkError` と `installError`：前回のチェックまたはインストールが失敗した理由です。
+
+`useCodePush()` は、更新を開始または適用するアクションも返します。
+
+- `sync()`：更新を確認し、ダウンロードして、インストールします。
+- `checkForUpdate()`：ダウンロードせずに更新を確認します。
+- `restartApp()`：アプリを再起動します。インストール済みの更新が待機しているときだけ再起動するには、`true` を渡します。
+
+`sync()` と `checkForUpdate()` は、渡さなかったすべてのオプションに Provider の props を使用します。コールバックは受け取らず、進行状況と結果は状態に表示されます。
+
+ダウンロードの進行状況を取得するには、`useDownloadProgress()` を呼び出します。進行状況は1秒間に何度も変化するため、別のフックになっており、それを呼び出したコンポーネントだけがその頻度で再レンダリングされます。
+
+次の例では、インストール済みの更新の再起動プロンプトと、更新のダウンロード中の進行状況を表示します。
+
+```tsx
+import { useCodePush, useDownloadProgress } from "@bitrise/code-push-sdk";
+import { Button, Text } from "react-native";
+
+function UpdateBanner() {
+    const { isDownloading, pendingUpdate, restartApp } = useCodePush();
+
+    if (pendingUpdate) {
+        return <Button title="Restart to update" onPress={() => restartApp(true)} />;
+    }
+    if (isDownloading) {
+        return <DownloadProgress />;
+    }
+    return null;
+}
+
+// A separate component, so only this one re-renders on every progress event.
+function DownloadProgress() {
+    const progress = useDownloadProgress();
+
+    // totalBytes is -1 when the server doesn't send the size of the update.
+    if (!progress || progress.totalBytes < 0) {
+        return <Text>Downloading update...</Text>;
+    }
+    return <Text>Downloading update: {Math.round((100 * progress.receivedBytes) / progress.totalBytes)}%</Text>;
 }
 ```
 
-### アプリがフォアグラウンドに復帰するたびにサイレント同期 {#silent-sync-every-time-the-app-resumes}
+`useCodePush()` と `useDownloadProgress()` は、`CodePushProvider` の外側で呼び出すとエラーをスローします。
 
-前述の方法とほぼ同じですが、アプリがフォアグラウンドに戻るたびにアップデートを確認し、アップデートが存在すれば適用します。
+### UI から更新を確認する {#checking-for-updates-from-your-ui}
 
-```javascript
-import { useEffect } from "react";
-import { AppState } from "react-native";
-import codePush from "@bitrise/code-push-sdk";
+設定画面用の <strong>Check for updates</strong> ボタンです。
 
-function App() {
-    useEffect(() => {
-        const syncOptions = {
-           installMode: codePush.InstallMode.ON_NEXT_RESUME,
-        };
-        codePush.sync(syncOptions);
+```tsx
+import codePush, { useCodePush } from "@bitrise/code-push-sdk";
+import { Button, Text, View } from "react-native";
 
-        const subscription = AppState.addEventListener("change", (newState) => {
-            if (newState === "active") {
-                codePush.sync(syncOptions);
-            }
-        });
+function CheckForUpdatesButton() {
+    const { isChecking, checkError, sync } = useCodePush();
 
-        return () => subscription.remove();
-    }, []);
-
-    return <YourAppContent />;
+    return (
+        <View>
+            <Button
+                title={isChecking ? "Checking for updates..." : "Check for updates"}
+                disabled={isChecking}
+                onPress={() => sync({ updateDialog: true, installMode: codePush.InstallMode.IMMEDIATE })}
+            />
+            {checkError && <Text>Could not check for updates. Try again later.</Text>}
+        </View>
+    );
 }
 ```
 
-### インタラクティブ {#interactive}
-
-アップデートが利用可能な場合、ダウンロードの前にエンドユーザーに許可を求め、許可されたらすぐにアップデートを適用します。アップデートに `mandatory` フラグが設定されている場合、エンドユーザーにはアップデートについて通知はされますが、それを無視するという選択肢はありません。
-
-```javascript
-import { useEffect } from "react";
-import codePush from "@bitrise/code-push-sdk";
-
-function App() {
-    useEffect(() => {
-        // Active update, which lets the end user know
-        // about each update, and displays it to them
-        // immediately after downloading it
-        codePush.sync({
-           updateDialog: true,
-           installMode: codePush.InstallMode.IMMEDIATE
-        });
-    }, []);
-
-    return <YourAppContent />;
-}
-```
-
-### 進行状況のログ表示 {#logdisplay-progress}
-
-`syncStatusChangedCallback` や `downloadProgressCallback` の引数を `sync` に渡すことで、処理の各段階をログに記録したり、ユーザーに進捗バーを表示したりできます。
-
-```javascript
-import { useEffect, useState } from "react";
-import codePush from "@bitrise/code-push-sdk";
-
-function App() {
-    const [status, setStatus] = useState(null);
-
-    useEffect(() => {
-        codePush.sync(
-            {},
-            (syncStatus) => setStatus(syncStatus),
-            ({ receivedBytes, totalBytes }) => {
-                console.log(`${receivedBytes} of ${totalBytes} received.`);
-            }
-        );
-    }, []);
-
-    return <YourAppContent status={status} />;
-}
-```
+エンドユーザーが要求したときにのみアプリが確認するようにする場合は、これを `checkFrequency={codePush.CheckFrequency.MANUAL}` と組み合わせてください。

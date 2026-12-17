@@ -44,10 +44,47 @@ Bitrise Build Cacheを使用すると、CIをBitriseに移行することなく�
 
    :::
 
-## ワークフローの例 {#example-workflow}
+## サンプルワークフロー {#example-workflow}
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+このジョブは OpenID Connect（OIDC）で認証するため、保存するトークンはありません。新しい Build Cache 接続を追加すると、Bitrise に workspace スラッグと信頼ポリシー ID が表示されます。どちらの値も機密ではありません。詳細については、[認証](#authentication)を参照してください。
+
+```yaml
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      - name: Install the Bitrise Build Cache CLI
+        run: curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b /tmp/bin -d
+
+      - name: Activate Bitrise Build Cache for Gradle
+        run: /tmp/bin/bitrise-build-cache activate gradle --cache --cache-push
+
+      - name: Build
+        run: ./gradlew assembleDebug
+```
+
+</TabItem>
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build
@@ -81,7 +118,7 @@ jobs:
 </TabItem>
 <TabItem value="build-hub" label="Build Hub runners">
 
-このジョブにトークンやenvironment variablesは必要ありません。`runs-on`ラベルは、お使いのプールを対象にします。Bitriseはマシンプールごとに`bitrise-runner-<pool name>`ラベルを作成するため、`android-builds`という名前のプールは`bitrise-runner-android-builds`で指定します。
+このジョブにトークンや environment variables は不要です。`runs-on` ラベルがプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`android-builds` という名前のプールは `bitrise-runner-android-builds` で指定します。
 
 ```yaml
 name: build
@@ -109,7 +146,7 @@ jobs:
         run: ./gradlew assembleDebug
 ```
 
-プールのカスタムラベルを使用することもできます。詳細については、[Configuring your GitHub Actions workflow](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
+プールのカスタムラベルも使用できます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
 
 </TabItem>
 </Tabs>

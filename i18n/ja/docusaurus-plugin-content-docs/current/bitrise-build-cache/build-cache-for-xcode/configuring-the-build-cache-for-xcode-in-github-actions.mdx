@@ -49,10 +49,46 @@ Bitrise Build Cache を使用すると、CI を Bitrise に移行することな
 
    :::
 
-## ワークフローの例 {#example-workflow}
+## サンプルワークフロー {#example-workflow}
 
 <Tabs>
-<TabItem value="github-hosted" label="GitHub-hosted runners" default>
+<TabItem value="github-hosted-oidc" label="GitHub-hosted runners with OIDC" default>
+
+このジョブは OpenID Connect（OIDC）で認証するため、保存するトークンはありません。新しい Build Cache 接続を追加すると、Bitrise に workspace スラッグと信頼ポリシー ID が表示されます。どちらの値も機密ではありません。詳細については、[認証](#authentication)を参照してください。
+
+```yaml
+name: build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BITRISE_BUILD_CACHE_WORKSPACE_ID: "<your workspace slug>"
+      BITRISE_BUILD_CACHE_OIDC_POLICY_ID: "<your trust policy ID>"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Bitrise Build Cache CLI
+        run: curl --retry 5 -sSfL 'https://raw.githubusercontent.com/bitrise-io/bitrise-build-cache-cli/main/install/installer.sh' | sh -s -- -b /tmp/bin -d
+
+      - name: Activate Bitrise Build Cache for Xcode
+        run: /tmp/bin/bitrise-build-cache activate xcode --cache --cache-push
+
+      - name: Build
+        run: |
+          xcodebuild build-for-testing \
+            -workspace MyApp.xcworkspace \
+            -scheme MyApp \
+            -destination 'generic/platform=iOS Simulator'
+```
+
+</TabItem>
+<TabItem value="github-hosted" label="GitHub-hosted runners with a token">
 
 ```yaml
 name: build
@@ -85,7 +121,7 @@ jobs:
 </TabItem>
 <TabItem value="build-hub" label="Build Hub runners">
 
-このジョブにはトークンも environment variables も必要ありません。`runs-on` ラベルは、使用するプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`ios-builds` という名前のプールは `bitrise-runner-ios-builds` で指定します。
+このジョブにトークンや environment variables は不要です。`runs-on` ラベルがプールを指定します。Bitrise はマシンプールごとに `bitrise-runner-<pool name>` ラベルを作成するため、`ios-builds` という名前のプールは `bitrise-runner-ios-builds` で指定します。
 
 ```yaml
 name: build
@@ -112,7 +148,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator'
 ```
 
-マシンプールのイメージに Xcode 26 or later が含まれていることを確認してください。プールのカスタムラベルを使用することもできます。詳細については、[Configuring your GitHub Actions workflow](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow) を参照してください。
+マシンプールのイメージに Xcode 26 or later が含まれていることを確認してください。プールのカスタムラベルも使用できます。詳細については、[GitHub Actions ワークフローの設定](/bitrise-build-hub/build-hub-for-github-actions/configuring-your-github-actions-workflow)を参照してください。
 
 </TabItem>
 </Tabs>
