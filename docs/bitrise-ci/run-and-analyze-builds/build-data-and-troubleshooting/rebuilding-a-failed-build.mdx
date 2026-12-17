@@ -70,3 +70,12 @@ If your Pipelines [use different variants of the same Workflow(s)](/bitrise-ci/w
 - If the number hasn't been set yet during the build, you can use a partial rebuild: either rebuilding from a failed Workflow or rebuild all unsuccessful Workflows.
 
 This is because Bitrise only allows partial rebuilds if the rebuild runs with the same Pipeline configuration as the original build. Two Pipeline configurations are identical if they have the same number of Workflows and the Workflows have the same names. When the parallel count is set, Bitrise has no way of knowing if the number is going to be the same in the rebuild. If the number is different, the two Workflow configurations are also different so a full rebuild is the only option.
+
+### Rebuilding a Pipeline extended by the Extend Pipeline with Dynamic Configuration Step
+
+If the **Extend Pipeline with Dynamic Configuration** Step added Workflows to the Pipeline ([Dynamic Pipelines](/bitrise-ci/workflows-and-pipelines/build-pipelines/dynamic-pipelines)), only a full rebuild is available:
+
+- **Rebuild unsuccessful Workflows** and **Rebuild from here** are rejected with the message `A partial rebuild is not available yet for pipelines extended by the Extend Pipeline with Dynamic Configuration Step.`
+- **Rebuild the entire Pipeline** starts a new Pipeline build from your current configuration YAML. The generator Workflow runs again and extends the new build. Workflows generated in the earlier build aren't carried over.
+
+If the generator failed before it extended the Pipeline, partial rebuilds work as usual.

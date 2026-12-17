@@ -1,0 +1,260 @@
+---
+title: "Dynamic Pipelines"
+description: "Let a running Pipeline add Workflows to itself: a generator Workflow writes a bitrise.yml at build time and the Extend Pipeline with Dynamic Configuration Step adds its Workflows to the Pipeline."
+sidebar_position: 6
+slug: /bitrise-ci/workflows-and-pipelines/build-pipelines/dynamic-pipelines
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import GlossTerm from '@site/src/components/GlossTerm';
+
+{/* Written for general availability. Don't merge before:
+- the `enable-dynamic-pipelines` feature flag (off by default on master; Jira CI-6750) is on for every workspace. Until then the Step fails with "Dynamic pipelines are not enabled for this workspace." (HTTP 403);
+- the Step is published to the Bitrise Step Library as `extend-pipeline-with-dynamic-config` (repository bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config, prepared locally, not pushed; first version not decided, `@1` assumed below), and the generator detection rename (Pipeline Service and Workflow Editor branches `ci-6637-rename-generator-step`) is on master. On master today the generator is still detected by the step ID `extend-pipeline`, so the YAML below only works once both ship.
+The three screenshots (static/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-*.png) come from Pipeline build #65 of the `dynamic-pipeline` project in the internal Mando workspace. That project uses the prototype Step, `git::https://github.com/bitrise-silver/steps-extend-pipeline.git@main`, titled "Extend Pipeline". The Step log screenshot shows only the log output, without the Step title, Step ID or version, and its input names come from the prototype. Recapture all three from a run that uses `extend-pipeline-with-dynamic-config` once the rename ships (after it, the Workflow Editor no longer recognizes the prototype as a generator, so its Dynamic workflows node goes away). The screenshots use the light theme and are cropped to the page content: the top bar (user avatar) and the left icon rail (workspace avatar) are cut off. The username of the person who started the build is blurred in the build screenshot. */}
+
+With Dynamic Pipelines, a running <GlossTerm baseform="pipeline">Pipeline</GlossTerm> can add <GlossTerm baseform="workflow">Workflows</GlossTerm> to itself. One Workflow of the Pipeline, the generator, decides at build time what needs to run, for example from the changed files of a monorepo commit. It writes a `bitrise.yml` with only the Workflows that are needed, and Bitrise adds them to the Pipeline while it runs.
+
+You don't have to define every possible Workflow in advance and skip most of them with `run_if`, and you don't need an external script that starts builds through the API.
+
+## About generator Workflows
+
+A generator is an ordinary Workflow of a Pipeline that contains the [**Extend Pipeline with Dynamic Configuration**](https://github.com/bitrise-steplib/bitrise-step-extend-pipeline-with-dynamic-config) <GlossTerm baseform="step">Step</GlossTerm> (`extend-pipeline-with-dynamic-config`). The Step doesn't generate anything itself: you write the generated YAML with your own script or tool in a Step before it. The Step sends that YAML to Bitrise, which checks it and adds the Workflows of one of its Pipelines to the running Pipeline. The Step authenticates with the build's own API token, so it needs no Secret.
+
+Here's what happens in a Pipeline build:
+
+1. The Pipeline build starts from your `bitrise.yml` as usual.
+1. The generator Workflow runs. A Step of the generator, typically a **Script** Step, writes a YAML file that defines a Pipeline and its Workflows: the generated YAML.
+1. The **Extend Pipeline with Dynamic Configuration** Step sends the generated YAML to Bitrise. Bitrise checks it, then adds the Workflows of the generated Pipeline to the running Pipeline.
+1. Every generated Workflow depends on the generator, even if it doesn't say so in its `depends_on`. The generated Workflows start once the generator Workflow has finished successfully, and then follow the usual Pipeline rules: `depends_on`, `run_if`, `should_always_run`, `abort_on_fail`, and `parallel`.
+
+The Step doesn't have to be the last Step of the generator. Steps after it run as usual, and the generated Workflows wait for the whole generator Workflow, not only for the Step.
+
+In the Pipeline build below, the generator Workflow `dynamic-yml-creation` added four Workflows to the Pipeline: `setup`, `test`, `ui_test`, and `deploy`.
+
+![Pipeline build #65 in the Graph view. The generator Workflow dynamic-yml-creation comes first. After it are the Workflows it generated: setup, then test and ui_test, which depend on setup, then deploy, which depends on test.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-extended-build.png)
+
+## Setting up a generator Workflow
+
+:::note[Restrictions on generator Workflows]
+
+- Only Pipelines defined with Workflow dependencies (graph Pipelines) can be extended. Pipelines with stages can't: [Converting a Pipeline with stages into a graph Pipeline](/bitrise-ci/workflows-and-pipelines/build-pipelines/converting-a-pipeline-with-stages-into-a-graph-pipeline).
+- The generator must run as part of a Pipeline build. In a standalone Workflow build, the Step fails with: `The build is not part of a pipeline.`
+
+:::
+
+The generated YAML is a small `bitrise.yml`: a `pipelines` element that lists the Workflows to add and their dependencies, and a `workflows` element that defines the Steps of each of them. For the full list of what it can and can't contain, see [Rules for the generated YAML](#rules-for-the-generated-yaml).
+
+In this example, the `ci` Pipeline runs `setup` first. `plan` is the generator: it writes `generated.yml`, then extends the Pipeline with the Workflows in it.
+
+<Tabs>
+<TabItem value="workflow-editor" label="Workflow Editor" default>
+
+1. Open the Workflow Editor.
+1. On the **Pipelines** page, select the graph Pipeline to extend, or create a new one. See [Configuring a Bitrise Pipeline](/bitrise-ci/workflows-and-pipelines/build-pipelines/configuring-a-bitrise-pipeline).
+1. Add the generator Workflow to the Pipeline, for example a new Workflow called `plan`. If it needs to wait for other Workflows, such as `setup`, add them too and connect them.
+1. On the **Workflows** page, select the generator Workflow.
+1. Add the Step that writes the generated YAML to a file. 
+  Use a **Script** Step with your own script, or a Step that runs a tool that generates the YAML. For example, this script, in the **Script content** input of a **Script** Step, decides which Workflows to run and writes `generated.yml`:
+
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+
+   cat > "$BITRISE_SOURCE_DIR/generated.yml" <<'EOF'
+   pipelines:
+     generated:
+       workflows:
+         build-ios: {}
+         build-android: {}
+         ui-tests:
+           depends_on: [build-ios, build-android]
+   workflows:
+     build-ios:
+       steps:
+       - git-clone@8: {}
+       - script@1:
+           inputs:
+           - content: echo "Build the iOS app"
+     build-android:
+       steps:
+       - git-clone@8: {}
+       - script@1:
+           inputs:
+           - content: echo "Build the Android app"
+     ui-tests:
+       steps:
+       - script@1:
+           inputs:
+           - content: echo "Run the UI tests"
+   EOF
+   ```
+
+1. Add the **Extend Pipeline with Dynamic Configuration** Step after the Step that writes the file.
+1. Give the Step the generated YAML in one of two ways. 
+
+   - Enter the path of the file you wrote in the **Generated bitrise.yml path** input, for example `$BITRISE_SOURCE_DIR/generated.yml`.
+   - Enter the YAML itself as a string in the **Generated bitrise.yml content** input. Set only one of the two.
+1. If the generated YAML defines more than one Pipeline under `pipelines`, enter the name of the one whose Workflows you want to add, for example `generated`, in **Pipeline of the generated YAML**.
+1. Click **Save changes**.
+1. Start a build of the Pipeline. The generated Workflows appear in the Pipeline build when the generator finishes.
+
+On the **Pipelines** page, the generator is followed by a dashed **Dynamic workflows** node: the Workflows it generates are added there when the Pipeline runs.
+
+![The Pipelines page of the Workflow Editor. The only Workflow in the Pipeline is the generator, dynamic-yml-creation. A dashed line connects it to a dashed Dynamic workflows node with the text Appended at runtime.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-workflow-editor.png)
+
+</TabItem>
+<TabItem value="configuration-yaml" label="Configuration YAML">
+
+```yaml
+pipelines:
+  ci:
+    workflows:
+      setup: {}
+      plan:
+        depends_on: [setup]
+
+workflows:
+  setup:
+    steps:
+    - git-clone@8: {}
+  plan:
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Generate the Workflows to run
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            # Decide what to build here, for example from the changed files.
+            cat > "$BITRISE_SOURCE_DIR/generated.yml" <<'EOF'
+            pipelines:
+              generated:
+                workflows:
+                  build-ios: {}
+                  build-android: {}
+                  ui-tests:
+                    depends_on: [build-ios, build-android]
+            workflows:
+              build-ios:
+                steps:
+                - git-clone@8: {}
+                - script@1:
+                    inputs:
+                    - content: echo "Build the iOS app"
+              build-android:
+                steps:
+                - git-clone@8: {}
+                - script@1:
+                    inputs:
+                    - content: echo "Build the Android app"
+              ui-tests:
+                steps:
+                - script@1:
+                    inputs:
+                    - content: echo "Run the UI tests"
+            EOF
+    - extend-pipeline-with-dynamic-config@1:
+        inputs:
+        - content_file_path: $BITRISE_SOURCE_DIR/generated.yml
+```
+
+</TabItem>
+</Tabs>
+
+When the Pipeline runs, the Step adds `build-ios`, `build-android`, and `ui-tests` to the `ci` Pipeline. All three depend on `plan`, and `ui-tests` also depends on `build-ios` and `build-android`. The Step's log lists the Workflows it added, with their dependencies. This is the log of the Pipeline build shown in [About generator Workflows](#about-generator-workflows):
+
+![The log of the Step that extended the Pipeline, from the generator Workflow dynamic-yml-creation. After the inputs of the Step, the log says Pipeline extended with 4 workflow(s) and lists each added Workflow with the Workflows it depends on: deploy depends on test and dynamic-yml-creation, setup on dynamic-yml-creation, and test and ui_test on setup and dynamic-yml-creation.](/img/workflows-and-pipelines/2026-12-15-dynamic-pipelines-step-log.png)
+
+## Choosing a Pipeline from the generated YAML
+
+The generated YAML can define several Pipelines, and the Step adds the Workflows of only one of them. This lets a generator write all the options into one file, then pick one at build time.
+
+In this generated YAML, the `ios` and `android` Pipelines each have their own Workflows:
+
+```yaml
+pipelines:
+  ios:
+    workflows:
+      build-ios: {}
+      test-ios:
+        depends_on: [build-ios]
+  android:
+    workflows:
+      build-android: {}
+      test-android:
+        depends_on: [build-android]
+workflows:
+  build-ios:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Build the iOS app"
+  test-ios:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Test the iOS app"
+  build-android:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Build the Android app"
+  test-android:
+    steps:
+    - script@1:
+        inputs:
+        - content: echo "Test the Android app"
+```
+
+To add only the iOS Workflows, set **Pipeline of the generated YAML** (`pipeline_name`) to `ios`. Set it from an Environment Variable to choose at build time, for example `$TARGET_PLATFORM`. The `android` Pipeline and its Workflows are ignored.
+
+## Rules for the generated YAML
+
+Bitrise checks the generated YAML before it changes the Pipeline. If a check fails, the **Extend Pipeline with Dynamic Configuration** Step fails with an error message that names the problem, and the Pipeline isn't changed.
+
+**What's added**
+
+- Only the Workflows of one Pipeline of the generated YAML are added: the only Pipeline it defines, or the one you set in `pipeline_name`. Other Pipelines in the generated YAML are ignored.
+- A Workflow's Steps come from its definition under the top-level `workflows` element of the generated YAML. A generated Workflow with no definition there is added with an empty definition.
+- The Pipeline properties of each generated Workflow are kept: `depends_on`, `run_if`, `should_always_run`, `abort_on_fail`, and `parallel`.
+
+**What's not allowed**
+
+- The top-level `app`, `trigger_map`, `meta`, `services`, and `containers` elements.
+- The top-level `step_bundles` element. Generated Workflows can still use [Step bundles](/bitrise-ci/workflows-and-pipelines/steps/step-bundles) defined in your `bitrise.yml`.
+- A generated Workflow with the same name as a Workflow in your `bitrise.yml`.
+- A `before_run` or `after_run` Workflow that is neither in your `bitrise.yml` nor in the generated Pipeline.
+- A `depends_on` entry that isn't a Workflow of the extended Pipeline, or dependencies that form a loop. A generated Workflow can depend on other generated Workflows and on the Workflows of the running Pipeline.
+- A generated Workflow that contains the **Extend Pipeline with Dynamic Configuration** Step, directly, in a Step bundle, or in a `before_run` or `after_run` Workflow. A Pipeline can be extended only once.
+
+{/* TODO(CI-6748, pipeline-service#952, open PR, not on master): the generated YAML will be rejected if it contains YAML anchors, aliases or `<<` merge keys ("generated YAML must not use YAML anchors, aliases or merge keys, found ..."). Generators that dump YAML with references (PyYAML `yaml.dump`, Ruby `to_yaml`, js-yaml `dump`) need to turn them off (PyYAML `ignore_aliases`, js-yaml `noRefs: true`) or copy the objects. The same PR bounds each extend call (EXTEND_PIPELINE_TIMEOUT_SECONDS, MAX_CONCURRENT_PIPELINE_EXTENDS); the Step retries those 503/504 answers, so they only delay the call. Add a bullet to the list above when it merges. */}
+
+## Limits
+
+- **One extension per Pipeline build.** Only one **Extend Pipeline with Dynamic Configuration** call can add Workflows to a Pipeline build. If the same Step retries the same request, it gets the result of the first call. A different request gets: `pipeline attempt has already been extended; only one extend per attempt is allowed`.
+- **The generator must still be running, and so must the Pipeline.** You can't extend a Pipeline that has finished, or from a Workflow that has finished.
+- **Size.** The generated YAML can't be larger than 600 KB. The merged `bitrise.yml`, your `bitrise.yml` plus the generated Workflows, has the same 600 KB limit as any `bitrise.yml`. Bitrise writes the merged file out again, so it can be a little larger than the two files together.
+- **Number of Workflows.** A Pipeline can have at most 200 Workflows, including the generated ones. Each copy of a Workflow with a fixed `parallel` value counts as one Workflow.
+- **Parallel copies.** A fixed `parallel` value in a generated Workflow is expanded when the Pipeline is extended, so it counts towards the limits above right away. A `parallel` value set from an Environment Variable is resolved only when the Workflow is about to start. If the copies then break a limit, that Workflow fails to start. See [Running variations of the same Workflow](/bitrise-ci/workflows-and-pipelines/build-pipelines/configuring-a-bitrise-pipeline#running-variations-of-the-same-workflow).
+- **Dependencies point one way.** Generated Workflows can depend on Workflows of your `bitrise.yml`, but Workflows of your `bitrise.yml` can't depend on generated Workflows.
+
+{/* TODO(CI-6752, local branch ci-6752-run-if-limits, not pushed, not on master): `run_if` evaluation will get limits: `range` and `template` actions rejected, 1 KiB output, 64 KiB of built strings, 2 s per evaluation. A Workflow over a limit fails to start. This applies to every Pipeline, not only extended ones, so it belongs on the run_if section of configuring-a-bitrise-pipeline.mdx and on the configuration YAML reference, with a short pointer here. */}
+
+## When the generator fails
+
+- **The generator fails before it extends the Pipeline.** Nothing is added. The Pipeline behaves like any Pipeline with a failed Workflow.
+- **The generator fails or is aborted after it extended the Pipeline**, for example because a Step after **Extend Pipeline with Dynamic Configuration** failed. The generated Workflows don't run: Bitrise marks them as skipped. A generated Workflow with `should_always_run: workflow` still runs, like any always-run Workflow. The Pipeline ends as failed, or as aborted if the generator was aborted.
+
+{/* TODO(CI-6693, bitrise-website#22229, open PR, not on master): the Pipeline graph will show why the generated Workflows were skipped ("Skipped: <generator> failed" / "was aborted", with a tooltip). Describe it here once it merges. The Pipeline Service part of CI-6693 (skipping them) is on master (pipeline-service#948). */}
+
+## Rebuilding an extended Pipeline
+
+- **Rebuild the entire Pipeline.** A full rebuild starts a new Pipeline build from your current `bitrise.yml`. The generator runs again and extends the new build. Workflows generated in the earlier build aren't carried over.
+- **Partial rebuilds aren't available.** **Rebuild unsuccessful Workflows** and **Rebuild from here** are rejected for a Pipeline that was extended, with the message: `A partial rebuild is not available yet for pipelines extended by the Extend Pipeline with Dynamic Configuration Step.` If the generator failed before it extended the Pipeline, you can still use a partial rebuild.
+
+For the rebuild options, see [Rebuilding a failed Pipeline](/bitrise-ci/run-and-analyze-builds/build-data-and-troubleshooting/rebuilding-a-failed-build#rebuilding-a-failed-pipeline).
+
+{/* TODO(CI-6696, local branch ci-6696-extended-yml-viewer in the Monolith, not pushed, not on master): the build page's bitrise.yml viewer will show the bitrise.yml each build ran with, so the builds of generated Workflows show the merged file. Today the Pipeline's viewer shows the bitrise.yml the Pipeline was started with, without the generated Workflows. Document how to see the merged file once it merges. */}
